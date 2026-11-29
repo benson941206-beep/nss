@@ -200,6 +200,61 @@
         justify-content: center;
       }
     }
+    /* 正在拖曳的護理人員 */
+.supervisor-item-dragging {
+  opacity: 0.45;
+  outline: 2px solid #0d9488;
+  outline-offset: -2px;
+  background-color: #f0fdfa !important;
+}
+/* 拖曳時的目標班別高亮 */
+.supervisor-shift-drop-active {
+  background-color: #ccfbf1 !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 2px #0d9488;
+  transition: background-color 0.15s,
+              box-shadow 0.15s;
+}
+/* 目標班別存在排班衝突 */
+.supervisor-shift-drop-conflict {
+  background-color: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px #dc2626;
+}
+
+/* 目標日期存在休假需求 */
+.supervisor-shift-drop-warning {
+  background-color: #fef3c7 !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 2px #d97706;
+}
+
+/* 已存在的衝突人員卡片 */
+.supervisor-item-conflict {
+  background-color: #fee2e2 !important;
+  outline: 2px solid #dc2626;
+  outline-offset: -2px;
+}
+
+/* 拖曳衝突提示文字 */
+.supervisor-drop-message {
+  display: block;
+  padding: 3px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.supervisor-drop-message.warning {
+  color: #92400e;
+}
+/* 剛完成調班的人員 */
+.supervisor-item-moved {
+  background-color: #ccfbf1 !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 2px #0d9488;
+}
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -822,10 +877,24 @@
         <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求，仍可在日期格設定各班別需求人數。</p>
       </div>
     </section>
-
   </main>
 
+  <!-- 護理長拖曳取消排班懸浮垃圾桶 -->
+  <div id="supervisor-trash-zone" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40
+           flex flex-col items-center justify-center
+           w-44 h-24 rounded-2xl
+           bg-white border-2 border-dashed border-slate-300
+           text-slate-500 shadow-xl
+           transition-all duration-200">
   
+    <i id="supervisor-trash-icon" class="fa-solid fa-trash-can text-2xl mb-2">
+    </i>
+  
+    <span id="supervisor-trash-text" class="text-xs font-semibold">
+      拖曳至此取消排班
+    </span>
+  
+  </div>
   <!-- 護理長排班調整 Modal -->
   <div id="supervisor-schedule-editor-modal"
     class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1075,6 +1144,8 @@
     let selectedSupervisorCalendarItem = null;
     // 記錄目前正在拖曳的排班資料
       let activeSupervisorDrag = null;
+      // 記錄最近一次成功的調班
+        let lastSupervisorMove = null;
     // 護理長排班草稿，獨立於護理人員原始預排假申請
       const supervisorScheduleDrafts = {};
 
@@ -2642,27 +2713,58 @@
           group.dataset.category = categoryKey;
 
           // 預設收合清單
-          group.open = false;
+          // 判斷是否為最近一次調班的來源班別
+          const isLastMoveSource =
+            lastSupervisorMove &&
+            lastSupervisorMove.sourceDate === date &&
+            lastSupervisorMove.sourceShift === shift;
+
+          // 判斷是否為最近一次調班的目標班別
+          const isLastMoveTarget =
+            lastSupervisorMove &&
+            lastSupervisorMove.targetDate === date &&
+            lastSupervisorMove.targetShift === shift;
+
+          // 調班成功後，自動展開來源及目標班別
+          group.open =
+            !isSupervisorSchedulePublished() &&
+            Boolean(isLastMoveSource || isLastMoveTarget);
           // 綁定個別班別的拖曳事件
           if (!isSupervisorSchedulePublished()) {
             group.ondragover = event => {
+              if (!activeSupervisorDrag) return;
+
               event.preventDefault();
               event.stopPropagation();
 
               if (event.dataTransfer) {
                 event.dataTransfer.dropEffect = 'move';
               }
+
+              setSupervisorShiftHighlight(group);
             };
 
             group.ondragenter = event => {
+              if (!activeSupervisorDrag) return;
+
               event.preventDefault();
               event.stopPropagation();
-              group.classList.add('calendar-drop-target');
+
+              setSupervisorShiftHighlight(group);
             };
 
             group.ondragleave = event => {
-              if (!group.contains(event.relatedTarget)) {
-                group.classList.remove('calendar-drop-target');
+              if (
+                event.relatedTarget instanceof Node &&
+                group.contains(event.relatedTarget)
+              ) return;
+
+              if (
+                group.classList.contains('supervisor-shift-drop-active') ||
+                group.classList.contains('supervisor-shift-drop-conflict') ||
+                group.classList.contains('supervisor-shift-drop-warning')
+              ) {
+                clearSupervisorShiftHighlight();
               }
             };
 
@@ -2670,11 +2772,15 @@
               event.preventDefault();
               event.stopPropagation();
 
-              group.classList.remove('calendar-drop-target');
+              clearSupervisorShiftHighlight();
 
-              handleSupervisorCalendarDrop(event, date, shift);
+              handleSupervisorCalendarDrop(
+                event,
+                date,
+                shift
+              );
             };
-          }
+          };
 
           const groupHeading = document.createElement('summary');
 
@@ -2782,6 +2888,326 @@
         }));
     }
 
+
+    // 透過懸浮垃圾桶取消指定班別
+      function cancelSupervisorCalendarShift(submissionKey, sourceDate) {
+        if (currentUser?.role !== 'supervisor') return;
+
+        if (isSupervisorSchedulePublished()) {
+          showToast('正式班表已公布，無法取消排班。', 'error');
+          return;
+        }
+
+        const submission = supervisorScheduleDrafts[submissionKey];
+
+        // 確認排班資料有效
+        if (
+          !submission ||
+          submissionsStore[submissionKey]?.status !== 'APPROVED' ||
+          submission.department !== currentUser.department ||
+          submission.cycleMonth !== supervisorActiveMonth ||
+          !sourceDate?.startsWith(`${supervisorActiveMonth}-`)
+        ) {
+          showToast('無法取得有效的排班資料。', 'error');
+          return;
+        }
+
+        const currentItem = submission.items[sourceDate];
+
+        // 只允許取消出勤班別
+        if (!currentItem || currentItem.type !== 'SHIFT') {
+          showToast('此日期沒有可取消的班別。', 'error');
+          return;
+        }
+
+        const shiftName =
+          SHIFT_TYPES[currentItem.detail]?.name || currentItem.detail;
+
+        // 取得護理人員的原始預排假申請
+        const originalItem =
+          submissionsStore[submissionKey]?.items[sourceDate];
+
+        const hasOriginalLeave = originalItem?.type === 'LEAVE';
+
+        // 取消班別前再次確認
+        const confirmed = confirm(
+          `確定取消 ${submission.nurseName} 於 ${sourceDate} 的「${shiftName}」嗎？` +
+          (hasOriginalLeave
+            ? `\n\n取消後將恢復原始「${originalItem.detail}」休假需求。`
+            : '')
+        );
+
+        if (!confirmed) return;
+
+        // 若原本有休假需求，恢復原始休假
+        if (hasOriginalLeave) {
+          submission.items[sourceDate] = {
+            ...originalItem
+          };
+        } else {
+          delete submission.items[sourceDate];
+        }
+
+        clearSupervisorCalendarMoveSelection();
+
+        // 更新月曆及人力不足警示
+        renderSupervisorDashboard();
+
+        if (hasOriginalLeave) {
+          showToast(
+            `已取消 ${submission.nurseName} 的${shiftName}，並恢復原始「${originalItem.detail}」。`
+          );
+        } else {
+          showToast(
+            `已取消 ${submission.nurseName} 的${shiftName}。`
+          );
+        }
+      }
+  // 即時檢查目標日期是否存在排班或休假衝突
+  function getSupervisorDropConflict(targetDate, targetShift) {
+    if (!activeSupervisorDrag) return null;
+
+    const {
+      submissionKey,
+      sourceDate
+    } = activeSupervisorDrag;
+
+    const submission = supervisorScheduleDrafts[submissionKey];
+
+    if (!submission) return null;
+
+    const targetItem = submission.items[targetDate];
+
+    const originalItem =
+      submissionsStore[submissionKey]?.items[targetDate];
+
+    // 不同日期已有班別：禁止重複排班
+    if (
+      sourceDate !== targetDate &&
+      targetItem?.type === 'SHIFT'
+    ) {
+      const shiftName =
+        SHIFT_TYPES[targetItem.detail]?.name ||
+        targetItem.detail;
+
+      return {
+        type: 'conflict',
+        message: `此人員已有${shiftName}`,
+        submissionKey,
+        targetDate
+      };
+    }
+
+    // 放回原本位置，不需要警示
+    if (
+      sourceDate === targetDate &&
+      targetItem?.detail === targetShift
+    ) {
+      return null;
+    }
+
+    // 原始休假需求或目前的休假設定
+    const leaveItem =
+      originalItem?.type === 'LEAVE'
+        ? originalItem
+        : targetItem?.type === 'LEAVE'
+          ? targetItem
+          : null;
+
+    if (leaveItem) {
+      return {
+        type: 'warning',
+        message: `原有「${leaveItem.detail}」需求`
+      };
+    }
+
+    return null;
+  }
+
+    // 清除上一次成功調班的標記
+      function clearSupervisorMovedHighlight() {
+        lastSupervisorMove = null;
+
+        document.querySelectorAll(
+          '.supervisor-item-moved'
+        ).forEach(item => {
+          item.classList.remove('supervisor-item-moved');
+        });
+      }
+      // 清除所有目標班別的高亮
+        function clearSupervisorShiftHighlight() {
+            document.querySelectorAll(
+              '.supervisor-shift-drop-active, ' +
+              '.supervisor-shift-drop-conflict, ' +
+              '.supervisor-shift-drop-warning, ' +
+              '.supervisor-item-conflict'
+            ).forEach(element => {
+              element.classList.remove(
+                'supervisor-shift-drop-active',
+                'supervisor-shift-drop-conflict',
+                'supervisor-shift-drop-warning',
+                'supervisor-item-conflict'
+              );
+            });
+
+            document.querySelectorAll(
+              '.supervisor-drop-message'
+            ).forEach(element => {
+              element.remove();
+            });
+          }
+
+        // 設定目前拖曳的目標班別
+        function setSupervisorShiftHighlight(group) {
+            if (!group || !activeSupervisorDrag) {
+              clearSupervisorShiftHighlight();
+              return;
+            }
+
+            // 避免在同一個班別內反覆重建提示
+            if (
+              group.classList.contains('supervisor-shift-drop-active') ||
+              group.classList.contains('supervisor-shift-drop-conflict') ||
+              group.classList.contains('supervisor-shift-drop-warning')
+            ) return;
+
+            clearSupervisorShiftHighlight();
+
+            const targetDate = group.dataset.date;
+            const targetShift =
+              group.dataset.category.replace('SHIFT_', '');
+
+            const conflict = getSupervisorDropConflict(
+              targetDate,
+              targetShift
+            );
+
+            // 無衝突：青綠色
+            if (!conflict) {
+              group.classList.add(
+                'supervisor-shift-drop-active'
+              );
+              return;
+            }
+
+            // 建立衝突提示文字
+            const message = document.createElement('span');
+            message.className = 'supervisor-drop-message';
+            message.textContent = conflict.message;
+
+            if (conflict.type === 'conflict') {
+              // 排班衝突：紅色
+              group.classList.add(
+                'supervisor-shift-drop-conflict'
+              );
+
+              // 標記目標日期中已存在的人員卡片
+              document.querySelectorAll(
+                '.supervisor-calendar-entry'
+              ).forEach(item => {
+                if (
+                  item.dataset.submissionKey === conflict.submissionKey &&
+                  item.dataset.sourceDate === conflict.targetDate
+                ) {
+                  item.classList.add('supervisor-item-conflict');
+                }
+              });
+
+            } else {
+              // 休假衝突：橘黃色
+              group.classList.add(
+                'supervisor-shift-drop-warning'
+              );
+
+              message.classList.add('warning');
+            }
+
+            // 放在班別標題內，收合時也能看到
+            const heading = group.querySelector('summary');
+
+            if (heading) {
+              heading.appendChild(message);
+            }
+          }
+    // 切換懸浮垃圾桶的高亮狀態
+      function setSupervisorTrashHighlight(isActive) {
+        const trashZone = document.getElementById('supervisor-trash-zone');
+        const trashText = document.getElementById('supervisor-trash-text');
+
+        const normalClasses = [
+          'bg-white',
+          'border-slate-300',
+          'text-slate-500'
+        ];
+
+        const activeClasses = [
+          'bg-red-100',
+          'border-red-500',
+          'text-red-600',
+          'scale-110'
+        ];
+
+        trashZone.classList.remove(...normalClasses, ...activeClasses);
+
+        if (isActive) {
+          trashZone.classList.add(...activeClasses);
+          trashText.textContent = '放開以取消排班';
+        } else {
+          trashZone.classList.add(...normalClasses);
+          trashText.textContent = '拖曳至此取消排班';
+        }
+      }
+
+      // 懸浮垃圾桶拖曳事件
+        const supervisorTrashZone =
+          document.getElementById('supervisor-trash-zone');
+
+        // 拖入垃圾桶範圍
+        supervisorTrashZone.ondragover = event => {
+          if (!activeSupervisorDrag) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = 'move';
+          }
+          clearSupervisorShiftHighlight();
+          setSupervisorTrashHighlight(true);
+        };
+
+        // 拖出垃圾桶範圍
+        supervisorTrashZone.ondragleave = event => {
+          if (
+            event.relatedTarget instanceof Node &&
+            supervisorTrashZone.contains(event.relatedTarget)
+          ) return;
+
+          setSupervisorTrashHighlight(false);
+        };
+
+        // 放開滑鼠，執行取消排班
+          supervisorTrashZone.ondrop = event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // 取得目前拖曳的人員資料
+            const dragData = activeSupervisorDrag;
+
+            // 重設並隱藏垃圾桶
+            setSupervisorTrashHighlight(false);
+            supervisorTrashZone.classList.add('hidden');
+
+            activeSupervisorDrag = null;
+
+            if (!dragData) return;
+
+            // 執行取消班別
+            cancelSupervisorCalendarShift(
+              dragData.submissionKey,
+              dragData.sourceDate
+            );
+          };
     function createSupervisorCalendarEntry(entry, date, statusStyles, shiftStyles) {
       const item = document.createElement('div');
       const isLeave = entry.item.type === 'LEAVE';
@@ -2820,6 +3246,8 @@
           return;
         }
 
+        // 開始新的拖曳，清除上一次調班標記
+        clearSupervisorMovedHighlight();
         // 記錄目前拖曳中的人員及班別
         activeSupervisorDrag = {
           submissionKey: entry.submissionKey,
@@ -2828,7 +3256,37 @@
           sourceShift: entry.item.detail
         };
 
+        // 顯示懸浮垃圾桶
+        document.getElementById('supervisor-trash-zone')
+          .classList.remove('hidden');
+        
         event.dataTransfer.effectAllowed = 'move';
+        // 建立單一人員卡片的拖曳預覽
+        const dragPreview = item.cloneNode(true);
+
+        dragPreview.style.position = 'fixed';
+        dragPreview.style.top = '-1000px';
+        dragPreview.style.left = '0';
+        dragPreview.style.width = `${item.offsetWidth}px`;
+        dragPreview.style.backgroundColor = '#eff6ff';
+        dragPreview.style.opacity = '1';
+        dragPreview.style.pointerEvents = 'none';
+
+        document.body.appendChild(dragPreview);
+
+        // 指定只顯示目前拖曳的人員
+        event.dataTransfer.setDragImage(
+          dragPreview,
+          item.offsetWidth / 2,
+          item.offsetHeight / 2
+        );
+
+        // 移除暫時建立的預覽卡片
+        setTimeout(() => {
+          dragPreview.remove();
+        }, 0);
+        // 標記目前正在拖曳的人員
+        item.classList.add('supervisor-item-dragging');
 
         event.dataTransfer.setData('text/plain', JSON.stringify({
           kind: 'supervisor-calendar-item',
@@ -2838,9 +3296,21 @@
         }));
       };
 
-      // 拖曳結束後清除紀錄
+      // 拖曳結束後清除紀錄並隱藏垃圾桶
       item.ondragend = () => {
         activeSupervisorDrag = null;
+
+        // 移除拖曳人員的視覺標記
+        item.classList.remove('supervisor-item-dragging');
+
+        // 清除所有目標班別的高亮
+        clearSupervisorShiftHighlight();
+
+        // 重設並隱藏垃圾桶
+        setSupervisorTrashHighlight(false);
+
+        document.getElementById('supervisor-trash-zone')
+          .classList.add('hidden');
       };
       const nurseName = document.createElement('div');
       nurseName.className = 'font-semibold truncate';
@@ -2858,6 +3328,18 @@
       detail.appendChild(status);
 
       item.append(nurseName, detail);
+
+      // 標記最近一次成功調班的人員
+      if (
+        !isSupervisorSchedulePublished() &&
+        lastSupervisorMove &&
+        lastSupervisorMove.submissionKey === entry.submissionKey &&
+        lastSupervisorMove.targetDate === date &&
+        lastSupervisorMove.targetShift === entry.item.detail
+      ) {
+        item.classList.add('supervisor-item-moved');
+      }
+
       return item;
     }
 
@@ -3016,6 +3498,14 @@
           type: 'SHIFT',
           detail: targetShift
         };
+        // 記錄本次成功調班的來源與目標
+      lastSupervisorMove = {
+        submissionKey,
+        sourceDate,
+        sourceShift,
+        targetDate,
+        targetShift
+      };
 
         clearSupervisorCalendarMoveSelection();
         renderSupervisorDashboard();
