@@ -123,12 +123,6 @@
         justify-content: flex-start;
         gap: 0.5rem;
       }
-      #calendar-grid .calendar-weekday {
-        display: inline;
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: #64748b;
-      }
       #calendar-grid > div:not(.calendar-empty-cell) > div:last-child {
         display: flex;
         flex: 1;
@@ -169,22 +163,30 @@
         padding: 0.375rem 0.5rem;
         font-size: 0.75rem;
       }
-      .supervisor-staffing-requirements > summary {
+<<<<<<<<< Temporary merge branch 1
+      .supervisor-staffing-controls > summary {
         min-height: 2.75rem;
         display: flex;
         align-items: center;
         font-size: 0.75rem;
       }
-      .supervisor-staffing-requirements .grid > div {
+      .supervisor-staffing-controls label {
         min-height: 2.75rem;
         padding: 0.375rem;
         font-size: 0.75rem;
       }
+      .supervisor-staffing-controls input {
+        width: 3.25rem;
+        min-height: 2.25rem;
+        font-size: 0.875rem;
+      }
+=========
+>>>>>>>>> Temporary merge branch 2
       .supervisor-calendar-entry {
         padding: 0.5rem;
         font-size: 0.75rem;
       }
-      .supervisor-calendar-day > details:not(.supervisor-staffing-controls) > summary {
+      .supervisor-calendar-day > details:not(.supervisor-staffing-requirements) > summary {
         min-height: 2.75rem;
         font-size: 0.75rem;
       }
@@ -195,6 +197,61 @@
         justify-content: center;
       }
     }
+    /* 正在拖曳的護理人員 */
+.supervisor-item-dragging {
+  opacity: 0.45;
+  outline: 2px solid #0d9488;
+  outline-offset: -2px;
+  background-color: #f0fdfa !important;
+}
+/* 拖曳時的目標班別高亮 */
+.supervisor-shift-drop-active {
+  background-color: #ccfbf1 !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 2px #0d9488;
+  transition: background-color 0.15s,
+              box-shadow 0.15s;
+}
+/* 目標班別存在排班衝突 */
+.supervisor-shift-drop-conflict {
+  background-color: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px #dc2626;
+}
+
+/* 目標日期存在休假需求 */
+.supervisor-shift-drop-warning {
+  background-color: #fef3c7 !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 2px #d97706;
+}
+
+/* 已存在的衝突人員卡片 */
+.supervisor-item-conflict {
+  background-color: #fee2e2 !important;
+  outline: 2px solid #dc2626;
+  outline-offset: -2px;
+}
+
+/* 拖曳衝突提示文字 */
+.supervisor-drop-message {
+  display: block;
+  padding: 3px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.supervisor-drop-message.warning {
+  color: #92400e;
+}
+/* 剛完成調班的人員 */
+.supervisor-item-moved {
+  background-color: #ccfbf1 !important;
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 2px #0d9488;
+}
+
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -237,7 +294,7 @@
         <!-- 使用者資訊區 (未登入隱藏) -->
         <div id="user-info-area" class="hidden flex items-center space-x-3 border-l border-slate-200 pl-4">
           <div class="text-right">
-            <div id="nav-user-name" class="text-sm font-semibold text-slate-700">林小美 護理師</div>
+            <div id="nav-user-name" class="text-sm font-semibold text-slate-700">林小美 (N1)</div>
             <div id="nav-user-role" class="text-xs text-teal-700 font-medium">一般護理人員 · 5F 內科病房</div>
           </div>
           <button onclick="handleLogout()" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="登出系統">
@@ -262,6 +319,7 @@
             <i class="fa-solid fa-hospital-user"></i>
           </div>
           <h2 class="text-2xl font-bold text-slate-800">系統身份登入</h2>
+<<<<<<<<< Temporary merge branch 1
           <p class="text-sm text-slate-500 mt-1">請選擇登入角色或使用快速模擬切換</p>
         </div>
 
@@ -271,13 +329,16 @@
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="quickFillLogin('nurse')" class="px-3 py-2 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
               <i class="fa-solid fa-user-nurse text-teal-600"></i>
-              <span>林小美 (N1)</span>
+              <span>護理人員 (林小美)</span>
             </button>
             <button type="button" onclick="quickFillLogin('supervisor')" class="px-3 py-2 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
               <i class="fa-solid fa-user-tie text-indigo-600"></i>
               <span>主管護理長 (陳督導)</span>
             </button>
           </div>
+=========
+          <p class="text-sm text-slate-500 mt-1">系統會依帳號判斷角色：N 開頭為護理人員，S 開頭為護理長</p>
+>>>>>>>>> Temporary merge branch 2
         </div>
 
         <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -324,7 +385,7 @@
 
         <!-- 目標申請月份切換與表單狀態 -->
         <div class="flex flex-col items-start gap-3">
-        
+
           <!-- 第一排：月份選擇與每月統整 -->
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center space-x-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
@@ -335,35 +396,35 @@
                 <option value="2026-12">2026 年 12 月 (開放填寫)</option>
               </select>
             </div>
-        
+
             <button type="button" onclick="showMonthlySummary()"
               class="px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 hover:bg-teal-100 text-xs font-semibold whitespace-nowrap transition">
               <i class="fa-solid fa-chart-simple mr-1"></i>
               每月排班與休假統整
             </button>
           </div>
-        
+
           <!-- 第二排：班表切換與申請狀態 -->
           <div class="flex flex-wrap items-center gap-3">
-        
+
             <!-- 預排假與正式班表切換 -->
             <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
               <button type="button" id="btn-nurse-request-view" onclick="switchNurseScheduleView('request')"
                 class="px-3 py-2 rounded-md bg-teal-600 text-white text-xs font-semibold whitespace-nowrap transition">
                 預排假申請
               </button>
-        
+
               <button type="button" id="btn-nurse-final-view" onclick="switchNurseScheduleView('final')"
                 class="px-3 py-2 rounded-md text-slate-600 hover:bg-slate-200 text-xs font-semibold whitespace-nowrap transition">
                 正式班表
               </button>
             </div>
-        
+
             <!-- 申請單當前狀態 Badge -->
             <div id="submission-status-badge" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5">
               <!-- 動態填入 -->
             </div>
-        
+
           </div>
         </div>
         </div>
@@ -412,6 +473,7 @@
           <div id="nurse-schedule-tools" class="mb-3">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-600">拖曳方塊到日期</span>
+              <span id="schedule-block-hint" class="text-[10px] text-slate-400">點選方塊後，也可逐日點選月曆</span>
             </div>
             <div id="schedule-blocks" class="flex flex-wrap gap-1.5" aria-label="可拖曳的假別與班別">
               <button type="button" draggable="true" data-type="SHIFT" data-detail="D" class="schedule-block px-2 py-1 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-[10px] font-semibold cursor-grab active:cursor-grabbing hover:bg-blue-100" aria-label="拖曳白班至日期">D 白班</button>
@@ -422,7 +484,7 @@
           </div>
 
           <!-- 星期標頭 -->
-          <div id="nurse-calendar-weekdays" class="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-slate-500 mb-2">
+          <div id="nurse-calendar-weekdays" class="grid grid-cols-7 gap-1 text-center font-semibold text-sm text-slate-500 mb-2">
             <div class="text-rose-500">週日</div>
             <div>週一</div>
             <div>週二</div>
@@ -609,102 +671,70 @@
               <option value="2026-12">2026 年 12 月</option>
             </select>
           </div>
-          <button onclick="triggerAiAdvisor()" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center space-x-2 transition">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>AI 人力風險與協調分析</span>
+          <!-- 護理站設定檔按鈕 -->
+          <button type="button" onclick="openNursingStationSettings()" class="px-3.5 py-2 bg-teal-50 hover:bg-teal-100
+                   text-teal-700 border border-teal-200
+                   text-xs font-semibold rounded-xl
+                   flex items-center space-x-2 transition">
+
+            <i class="fa-solid fa-gear"></i>
+            <span>護理站設定檔</span>
+
           </button>
         </div>
       </div>
 
+      <!-- 護理長功能頁籤 -->
+      <div class="flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+
+        <button type="button" id="btn-supervisor-review-tab" onclick="switchSupervisorTab('review')"
+          class="flex-1 px-4 py-3 rounded-lg bg-teal-600 text-white text-sm font-semibold transition">
+          <i class="fa-solid fa-clipboard-check mr-2"></i>
+          申請簽收
+        </button>
+
+        <button type="button" id="btn-supervisor-schedule-tab" onclick="switchSupervisorTab('schedule')"
+          class="flex-1 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-200 text-sm font-semibold transition">
+          <i class="fa-solid fa-calendar-days mr-2"></i>
+          排班管理
+        </button>
+
+      </div>
       <!-- 正式班表公布管理 -->
-      <div
-        class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="supervisor-publish-section"
+        class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-bold text-slate-800 text-base">
               <i class="fa-solid fa-calendar-check text-teal-600 mr-1"></i>
               正式班表公布管理
             </h3>
-      
+
             <span id="publish-status-badge"
               class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium">
               尚未公布
             </span>
           </div>
-      
+
           <p class="text-xs text-slate-500 mt-1">
             完成預排假簽收、人力配置與班表調整後，即可確認並公布正式班表。
           </p>
-      
+
           <p id="publish-info" class="hidden text-xs text-slate-500 mt-2">
           </p>
         </div>
-      
+
         <button type="button" id="btn-publish-schedule" onclick="publishFinalSchedule()"
           class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="fa-solid fa-paper-plane mr-1"></i>
           公布正式班表
         </button>
       </div>
-      <!-- AI 輔助分析展示卡片 (折疊/展開) -->
-      <div id="ai-advisor-card" class="hidden bg-gradient-to-br from-indigo-50 via-purple-50 to-white p-5 rounded-2xl border border-indigo-200 shadow-sm transition">
-        <div class="flex items-start justify-between">
-          <div class="flex items-center space-x-2.5">
-            <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-sm">
-              <i class="fa-solid fa-robot"></i>
-            </div>
-            <div>
-              <h3 class="text-sm font-bold text-indigo-950">AI 決策輔助洞察報告 (僅供參考，無最終決策權)</h3>
-              <p class="text-[11px] text-indigo-700">由 AI 代理人彙整各人員需求，自動分析人力熱點與潛在風險</p>
-            </div>
-          </div>
-          <button onclick="closeAiAdvisor()" class="text-slate-400 hover:text-slate-600">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="bg-white/80 backdrop-blur p-3.5 rounded-xl border border-indigo-100">
-            <span class="font-bold text-rose-700 flex items-center space-x-1.5">
-              <i class="fa-solid fa-fire-flame-curved"></i>
-              <span>搶休熱點警示</span>
-            </span>
-            <p class="mt-1.5 text-slate-700 leading-relaxed" id="ai-insight-hotspot">
-              11/07 (週六) 與 11/14 (週六) 申請休假人數偏高 (分別達 4 人與 5 人)，白班留守人力可能低於 4 人警戒線。
-            </p>
-          </div>
-
-          <div class="bg-white/80 backdrop-blur p-3.5 rounded-xl border border-indigo-100">
-            <span class="font-bold text-emerald-700 flex items-center space-x-1.5">
-              <i class="fa-solid fa-shield-heart"></i>
-              <span>機動班配置評估</span>
-            </span>
-            <p class="mt-1.5 text-slate-700 leading-relaxed" id="ai-insight-float">
-              本月共有 3 位同仁勾選了 5 天機動班 (F) 意願，建議可將林小美在 11/12 的機動班作為當週小夜班缺額之彈性備勤儲備。
-            </p>
-          </div>
-
-          <div class="bg-white/80 backdrop-blur p-3.5 rounded-xl border border-indigo-100">
-            <span class="font-bold text-indigo-700 flex items-center space-x-1.5">
-              <i class="fa-solid fa-comments"></i>
-              <span>協調與溝通建議</span>
-            </span>
-            <p class="mt-1.5 text-slate-700 leading-relaxed" id="ai-insight-suggestion">
-              若需協調 11/07 之假單，建議優先與陳雅婷協調，因其該週已有連休 3 天之安排，調整抗性可能較低。
-            </p>
-          </div>
-        </div>
-
-        <div class="mt-3 text-[10px] text-indigo-500 flex items-center justify-between">
-          <span>* 遵循人機協同架構：AI 不得覆寫護理長決定，簽收仍須由主管手動執行。</span>
-          <span class="font-mono">Model: Gemini Assisted Nurse Roster Evaluator</span>
-        </div>
-      </div>
 
       <!-- 統計摘要與日曆熱點條列 -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div id="supervisor-statistics-section" class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
             <i class="fa-regular fa-clock"></i>
           </div>
           <div>
@@ -724,16 +754,6 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-rotate-left"></i>
-          </div>
-          <div>
-            <div class="text-xs text-slate-500">已退回修改</div>
-            <div id="stat-rejected-count" class="text-xl font-bold text-rose-600">0 人</div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-3">
           <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
             <i class="fa-solid fa-person-walking-arrow-right"></i>
           </div>
@@ -745,7 +765,8 @@
       </div>
 
       <!-- 護理長簽收清單 -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+      <div id="supervisor-review-section"
+        class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-bold text-slate-800 text-base">同仁預排假簽收清單</h3>
@@ -778,7 +799,7 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div id="supervisor-schedule-section" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="font-bold text-slate-800">每日班別與休假月曆</h3>
@@ -788,7 +809,7 @@
             <div id="supervisor-staffing-list" class="grid grid-cols-4 gap-1.5"></div>
           </aside>
         </div>
-        <div id="supervisor-calendar-weekdays" class="grid grid-cols-7 gap-1 text-center font-semibold text-[10px] text-slate-500 mb-1">
+        <div id="supervisor-calendar-weekdays" class="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-slate-500 mb-1">
           <div class="text-rose-500">週日</div>
           <div>週一</div>
           <div>週二</div>
@@ -802,103 +823,220 @@
           <button type="button" class="ml-2 font-semibold underline" onclick="clearSupervisorCalendarMoveSelection()">取消</button>
         </div>
         <div id="supervisor-calendar-grid" class="grid grid-cols-7 gap-1" aria-label="每日班別與休假月曆"></div>
-        <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求，日期格仍顯示護理站預設人力需求。</p>
+<<<<<<<<< Temporary merge branch 1
+        <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求，仍可在日期格設定各班別需求人數。</p>
+=========
+        <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求。</p>
+>>>>>>>>> Temporary merge branch 2
       </div>
     </section>
-
   </main>
 
-  
+  <!-- 護理長拖曳取消排班懸浮垃圾桶 -->
+  <div id="supervisor-trash-zone" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40
+           flex flex-col items-center justify-center
+           w-44 h-24 rounded-2xl
+           bg-white border-2 border-dashed border-slate-300
+           text-slate-500 shadow-xl
+           transition-all duration-200">
+
+    <i id="supervisor-trash-icon" class="fa-solid fa-trash-can text-2xl mb-2">
+    </i>
+
+    <span id="supervisor-trash-text" class="text-xs font-semibold">
+      拖曳至此取消排班
+    </span>
+
+  </div>
+  <!-- 正式班表公布違規結果 Modal -->
+  <div id="publish-validation-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+
+      <!-- 標題 -->
+      <div class="px-6 py-4 border-b flex items-center justify-between bg-rose-50">
+        <h2 class="text-lg font-bold text-rose-800">
+          <i class="fas fa-exclamation-circle mr-2"></i>
+          無法公布正式班表
+        </h2>
+
+        <button onclick="closeModal('publish-validation-modal')" class="text-slate-500 hover:text-slate-800">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- 可捲動內容 -->
+      <div class="p-6 overflow-y-auto flex-1 min-h-0">
+        <p class="text-sm text-slate-600 mb-4">
+          目前班表尚未符合公布條件，請修正以下項目後重新公布。
+        </p>
+
+        <div id="publish-validation-content" class="space-y-4">
+        </div>
+      </div>
+
+      <!-- 底部按鈕 -->
+      <div class="px-6 py-4 border-t flex justify-end">
+        <button onclick="closeModal('publish-validation-modal')"
+          class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-medium">
+          返回調整
+        </button>
+      </div>
+
+    </div>
+  </div>
   <!-- 護理長排班調整 Modal -->
+  <!-- 護理站人力需求設定 Modal -->
+  <div id="nursing-station-settings-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+
+      <!-- 視窗標題 -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h3 class="text-lg font-bold text-slate-800">
+          <i class="fa-solid fa-gear text-teal-600 mr-2"></i>
+          護理站人力需求設定
+        </h3>
+
+        <button onclick="closeModal('nursing-station-settings-modal')" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- 視窗內容 -->
+      <div class="p-6">
+        <p class="text-sm text-slate-600 mb-4">
+          設定各護理站每日各班別的固定需求人數。
+        </p>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-sm text-center">
+            <thead class="bg-slate-50 text-slate-700">
+              <tr>
+                <th class="px-3 py-3">護理站</th>
+                <th class="px-3 py-3">D 白班</th>
+                <th class="px-3 py-3">E 小夜</th>
+                <th class="px-3 py-3">N 大夜</th>
+                <th class="px-3 py-3">F 機動</th>
+              </tr>
+            </thead>
+
+            <tbody id="nursing-station-settings-body" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-xs text-slate-500 mt-3">
+          <i class="fa-solid fa-circle-info mr-1"></i>
+          灰底欄位代表其他護理站，無法修改。
+        </p>
+      </div>
+
+      <!-- 底部操作按鈕 -->
+      <div class="flex justify-end gap-3 px-6 py-4 border-t border-slate-200">
+        <button onclick="closeModal('nursing-station-settings-modal')"
+          class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50">
+          取消
+        </button>
+
+        <button id="btn-save-nursing-station-settings" onclick="saveNursingStationSettings()"
+          class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed">
+          儲存設定
+        </button>
+      </div>
+
+    </div>
+  </div>
   <div id="supervisor-schedule-editor-modal"
     class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-  
+
     <div
       class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
-  
+
       <!-- 標題 -->
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="font-bold text-slate-800 text-base">
           <i class="fa-solid fa-pen-to-square text-teal-600 mr-1"></i>
           調整護理人員排班
         </h3>
-  
+
         <button type="button" onclick="closeModal('supervisor-schedule-editor-modal')"
           class="text-slate-400 hover:text-slate-600">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-  
+
       <!-- 排班日期 -->
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
         <span class="text-xs text-slate-500">排班日期</span>
         <p id="supervisor-editor-date" class="font-bold text-slate-800 mt-1"></p>
       </div>
-  
+
       <!-- 選擇護理人員 -->
       <div>
         <label for="supervisor-editor-nurse" class="block text-xs font-semibold text-slate-700 mb-2">
           護理人員
         </label>
-  
+
         <select id="supervisor-editor-nurse" onchange="updateSupervisorEditorCurrentItem()"
           class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-sm">
         </select>
-  
+
         <p id="supervisor-editor-current-item" class="text-xs text-slate-500 mt-2">
           目前安排：尚未排班
         </p>
       </div>
-  
+
       <!-- 調整類型 -->
       <div>
         <label for="supervisor-editor-type" class="block text-xs font-semibold text-slate-700 mb-2">
           調整類型
         </label>
-  
+
         <select id="supervisor-editor-type" onchange="updateSupervisorEditorOptions()"
           class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-sm">
-  
+
           <option value="SHIFT">出勤班別</option>
           <option value="LEAVE">休假假別</option>
-  
+
         </select>
       </div>
-  
+
       <!-- 班別或假別 -->
       <div>
         <label for="supervisor-editor-detail" class="block text-xs font-semibold text-slate-700 mb-2">
           指定班別或假別
         </label>
-  
+
         <select id="supervisor-editor-detail" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-sm">
         </select>
       </div>
-  
+
       <!-- 操作按鈕 -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100">
-  
+
         <button type="button" onclick="clearSupervisorScheduleItem()"
           class="text-rose-600 hover:text-rose-800 text-xs font-semibold">
           <i class="fa-solid fa-trash mr-1"></i>
           清除此日安排
         </button>
-  
+
         <div class="flex gap-2">
-  
+
           <button type="button" onclick="closeModal('supervisor-schedule-editor-modal')"
             class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">
             取消
           </button>
-  
+
           <button type="button" onclick="saveSupervisorScheduleItem()"
             class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">
             儲存調整
           </button>
-  
+
         </div>
       </div>
-  
+
     </div>
   </div>
 
@@ -973,6 +1111,7 @@
     </div>
   </div>
 
+<<<<<<<<< Temporary merge branch 1
   <!-- 彈窗 2: 需求探索待確認事項與邊界說明 Modal -->
   <div id="unconfirmed-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 flex flex-col space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
@@ -992,6 +1131,7 @@
           <ul class="list-disc list-inside space-y-1 bg-slate-50 p-3 rounded-lg border border-slate-200">
             <li><strong>25 號～1 號封關凍結</strong>：當模擬時間達到 25 號時，表單鎖定為唯讀，不允許送出或主管退件。</li>
             <li><strong>互斥防呆</strong>：同一天不允許同時存在休假與上班意向。</li>
+            <li><strong>班別間隔明確規定</strong>：前一日大夜班（下班時間 08:00），隔日不得接白班（上班時間 08:00），休息時間不足 11 小時強制阻擋。</li>
             <li><strong>納入機動班 (F)</strong>：作為出勤意願的一種，用於彈性待命與備勤支援。</li>
           </ul>
         </div>
@@ -1022,31 +1162,33 @@
     </div>
   </div>
 
+=========
+>>>>>>>>> Temporary merge branch 2
   <!-- 每月排班與休假統整 -->
   <div id="monthly-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-  
+
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
-  
+
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h3 class="text-lg font-bold text-slate-800">
           <i class="fa-solid fa-clipboard-list text-teal-600 mr-2"></i>
           每月排班與休假統整
         </h3>
-  
+
         <button type="button" onclick="closeModal('monthly-summary-modal')" class="text-slate-400 hover:text-slate-700">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-  
+
       <div id="monthly-summary-content" class="space-y-4">
         <!-- 由 JavaScript 動態產生 -->
       </div>
-  
+
       <button type="button" onclick="closeModal('monthly-summary-modal')"
         class="w-full py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-semibold text-slate-700">
         關閉
       </button>
-  
+
     </div>
   </div>
   <footer class="bg-white border-t border-slate-200 py-3 mt-auto">
@@ -1081,6 +1223,14 @@
     let supervisorActiveMonth = "2026-11";
 
     let selectedSupervisorCalendarItem = null;
+    // 記錄目前正在拖曳的排班資料
+      let activeSupervisorDrag = null;
+      let supervisorAutoScrollFrame = null;
+      let supervisorAutoScrollSpeed = 0;
+      // 記錄最近一次成功的調班
+        let lastSupervisorMove = null;
+    // 護理長排班草稿，獨立於護理人員原始預排假申請
+      const supervisorScheduleDrafts = {};
 
       // 護理人員目前查看的班表類型
       let nurseScheduleView = 'request';
@@ -1108,9 +1258,17 @@
     // 護理長設定的每日各班別需求人數 (key 為日期字串 YYYY-MM-DD)
     let supervisorStaffingRequirements = {};
 
-    function initializeSupervisorStaffingRequirements() {
+   function initializeSupervisorStaffingRequirements() {
       const stationId = currentUser?.stationId || '5E';
-      const requirements = NURSING_STATION_CONFIG[stationId];
+      const key = `${stationId}_${supervisorActiveMonth}`;
+
+      // 取得目前月份的正式班表
+      const published = publishedSchedules[key];
+
+      // 已公布月份使用公布時的快照
+      // 尚未公布月份使用最新的護理站設定
+      const requirements = published?.staffingRequirements
+        ?? NURSING_STATION_CONFIG[stationId];
 
       const [year, month] = supervisorActiveMonth.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -1435,6 +1593,7 @@
           id: account,
           name: '林小美',
           hireDate: '2023-09-01',
+          nurseLevel: 'N1',
           title: '護理師',
           role: 'nurse',
           department: '5F 內科病房',
@@ -1470,7 +1629,10 @@
     function updateUserNav() {
       if (!currentUser) return;
       document.getElementById('user-info-area').classList.remove('hidden');
-      document.getElementById('nav-user-name').textContent = `${currentUser.name} (${currentUser.title})`;
+      const userLabel = currentUser.role === 'nurse'
+        ? (currentUser.nurseLevel || currentUser.title)
+        : currentUser.title;
+      document.getElementById('nav-user-name').textContent = `${currentUser.name} (${userLabel})`;
       document.getElementById('nav-user-role').textContent = `${currentUser.role === 'nurse' ? '一般護理人員' : '護理長排班管理'} · ${currentUser.department}`;
     }
 
@@ -1905,11 +2067,6 @@
         const daysInMonth = new Date(year, month, 0).getDate();
         const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
 
-        const weekdayLabels = [
-          '週日', '週一', '週二', '週三',
-          '週四', '週五', '週六'
-        ];
-
         const shiftStyles = {
           D: 'bg-blue-50 text-blue-700',
           E: 'bg-amber-50 text-amber-700',
@@ -1928,14 +2085,13 @@
         for (let day = 1; day <= daysInMonth; day++) {
           const date = `${activeMonth}-${String(day).padStart(2, '0')}`;
           const item = submission.items[date];
-          const weekday = new Date(year, month - 1, day).getDay();
 
           const cell = document.createElement('div');
           cell.className = 'min-h-[80px] p-2 rounded-xl border border-slate-200 bg-white';
 
           const dateLabel = document.createElement('div');
           dateLabel.className = 'text-xs font-bold text-slate-600 mb-2';
-          dateLabel.textContent = `${day} 日 ${weekdayLabels[weekday]}`;
+          dateLabel.textContent = `${day} 日`;
           cell.appendChild(dateLabel);
 
           const scheduleLabel = document.createElement('div');
@@ -2043,7 +2199,7 @@
         cell.ondrop = event => handleCalendarDrop(event, dateStr);
 
         let cellClasses = "p-1.5 rounded-xl border transition cursor-pointer flex flex-col justify-between min-h-[58px] relative ";
-        
+
         if (selectedDate === dateStr) {
           cellClasses += "ring-2 ring-teal-600 border-teal-500 bg-teal-50/30 ";
         } else {
@@ -2073,7 +2229,6 @@
         cell.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold ${isWeekend ? 'text-rose-500' : 'text-slate-700'}">${d}</span>
-            <span class="calendar-weekday">${weekdayLabels[dayOfWeek]}</span>
             ${isWeekend ? '<span class="text-[9px] text-slate-300">休</span>' : ''}
           </div>
           <div>${badgeHtml}</div>
@@ -2143,7 +2298,7 @@
     function setDayType(type, detail) {
       if (!selectedDate || !canEditSchedule()) return;
       const submission = getMyCurrentSubmission();
-      
+
       // 覆寫 / 互斥更新（休假與出勤互斥）
       submission.items[selectedDate] = {
         type: type,
@@ -2255,24 +2410,27 @@
           previousWorkDate = null;
         }
       }
-      // 1. 跨日休息間隔防呆：前一日大夜班(N)，隔日不可接白班(D) (間隔未達11小時)
-      // 同時檢查上月最後一天 (10/31 假定為白班 D)
+
+      // 大夜班(N)隔日不得接白班(D)
       for (let i = 0; i < dateKeys.length; i++) {
         const curDate = dateKeys[i];
         const curItem = items[curDate];
-
-        // 檢查連續日
         const nextDayDate = getNextDateStr(curDate);
         const nextItem = items[nextDayDate];
 
         if (curItem.type === 'SHIFT' && curItem.detail === 'N') {
           if (nextItem && nextItem.type === 'SHIFT' && nextItem.detail === 'D') {
             hasHardViolations = true;
-            appendValidationItem(container, 'hard', `違規：連續班別間隔不足 (${curDate} ~ ${nextDayDate})`, `您於 ${curDate} 勾選「大夜班 (08:00下班)」，次日 ${nextDayDate} 又選「白班 (08:00上班)」，休息時間 0 小時，嚴重違反間隔 11 小時之法規防呆。`, '必須修正');
+            appendValidationItem(
+              container,
+              'hard',
+              `違規：大夜班後接白班 (${curDate} ~ ${nextDayDate})`,
+              `您於 ${curDate} 選擇大夜班，隔日 ${nextDayDate} 又選擇白班，請重新調整班別。`,
+              '必須修正'
+            );
           }
         }
       }
-
       // 2. 假設性休假上限防呆 (標記為待確認規則)
       let totalLeaves = 0;
       let weekendLeaves = 0;
@@ -2401,7 +2559,7 @@
           const item = submission.items[d];
           const li = document.createElement('li');
           li.className = "flex items-center justify-between py-1 border-b border-slate-200/50 last:border-0";
-          
+
           let valDesc = '';
           if (item.type === 'LEAVE') {
             valDesc = `<span class="text-rose-600 font-bold">休假需求: ${item.detail}</span>`;
@@ -2441,7 +2599,6 @@
 
       let pendingCnt = 0;
       let approvedCnt = 0;
-      let rejectedCnt = 0;
 
       // 遍歷所有申請
       for (const key in submissionsStore) {
@@ -2450,7 +2607,6 @@
 
         if (sub.status === 'PENDING') pendingCnt++;
         if (sub.status === 'APPROVED') approvedCnt++;
-        if (sub.status === 'REJECTED') rejectedCnt++;
 
         // 計算休假天數與出勤清單
         const dateKeys = Object.keys(sub.items);
@@ -2520,13 +2676,82 @@
       // 更新統計
       document.getElementById('stat-pending-count').textContent = `${pendingCnt} 人`;
       document.getElementById('stat-approved-count').textContent = `${approvedCnt} 人`;
-      document.getElementById('stat-rejected-count').textContent = `${rejectedCnt} 人`;
     }
 
     function handleSupervisorMonthChange(month) {
       clearSupervisorCalendarMoveSelection();
       supervisorActiveMonth = month;
       renderSupervisorDashboard();
+    }
+
+<<<<<<<<< Temporary merge branch 1
+    function updateStaffingRequirement(date, shift, value) {
+      const requirements = supervisorStaffingRequirements[date] || {};
+      if (value === '') {
+        delete requirements[shift];
+        if (Object.keys(requirements).length === 0) {
+          delete supervisorStaffingRequirements[date];
+        } else {
+          supervisorStaffingRequirements[date] = requirements;
+        }
+        renderSupervisorCalendar();
+        return;
+      }
+
+      const requiredStaff = Number(value);
+      if (!Number.isInteger(requiredStaff) || requiredStaff < 0) {
+        showToast('各班別需求人數請輸入大於或等於 0 的整數。', 'error');
+        renderSupervisorCalendar();
+        return;
+      }
+
+      requirements[shift] = requiredStaff;
+      supervisorStaffingRequirements[date] = requirements;
+      renderSupervisorCalendar();
+      showToast(`已設定 ${date.slice(5).replace('-', '/')} ${SHIFT_TYPES[shift].name}需求 ${requiredStaff} 人。`);
+=========
+    function renderSupervisorStaffingPanel() {
+      const stationId = currentUser?.stationId || '5E';
+      const requirements = NURSING_STATION_CONFIG[stationId] || NURSING_STATION_CONFIG['5E'];
+      const panel = document.getElementById('supervisor-staffing-panel');
+      const list = document.getElementById('supervisor-staffing-list');
+      if (!panel || !list) return;
+
+      panel.setAttribute('aria-label', `${stationId}護理站人力需求`);
+      list.innerHTML = '';
+
+      const styles = {
+        D: 'border-blue-200 bg-blue-50 text-blue-700',
+        E: 'border-amber-200 bg-amber-50 text-amber-700',
+        N: 'border-purple-200 bg-purple-50 text-purple-700',
+        F: 'border-emerald-200 bg-emerald-50 text-emerald-700'
+      };
+      const shiftLabels = {
+        D: '白班',
+        E: '小夜班',
+        N: '大夜班',
+        F: '機動班'
+      };
+
+      for (const shift of ['D', 'E', 'N', 'F']) {
+        const item = document.createElement('div');
+        item.className = `flex items-center justify-between gap-2 rounded-lg border px-2 py-1 text-xs font-semibold whitespace-nowrap ${styles[shift]}`;
+        item.title = `${stationId}護理站每日${SHIFT_TYPES[shift].name}需求人數`;
+
+        const label = document.createElement('span');
+        label.textContent = `${shiftLabels[shift]}(${shift})：`;
+
+        const value = document.createElement('strong');
+        value.className = 'font-bold text-slate-800';
+        value.textContent = String(requirements[shift]);
+
+        item.append(label, value);
+        list.appendChild(item);
+      }
+
+      const heading = panel.querySelector('h4');
+      if (heading) heading.textContent = `${stationId} 人力需求`;
+>>>>>>>>> Temporary merge branch 2
     }
 
     function renderSupervisorCalendar() {
@@ -2542,8 +2767,10 @@
       const entriesByDate = {};
       let entryCount = 0;
 
-      for (const [key, sub] of Object.entries(submissionsStore)) {
+      for (const [key, sub] of Object.entries(supervisorScheduleDrafts)) {
         if (sub.cycleMonth !== supervisorActiveMonth) continue;
+        if (sub.department !== currentUser.department) continue;
+        if (submissionsStore[key]?.status !== 'APPROVED') continue;
 
         for (const [date, item] of Object.entries(sub.items)) {
           if (!date.startsWith(`${supervisorActiveMonth}-`)) continue;
@@ -2579,42 +2806,14 @@
         const staffingShortages = getStaffingShortages(date, dayEntries);
         const seniorStaffShortages = getSeniorStaffShortages(date, dayEntries);
         const cell = document.createElement('div');
-        cell.className = `supervisor-calendar-day rounded-lg border p-1.5 flex flex-col gap-1 overflow-y-auto ${staffingShortages.length > 0 ? 'bg-pink-50 border-pink-300' : weekday === 0 || weekday === 6 ? 'bg-rose-50/30 border-rose-100' : 'bg-white border-slate-200'}`;
+        cell.className = `supervisor-calendar-day rounded-lg border p-1.5 flex flex-col gap-1 overflow-y-auto ${staffingShortages.length > 0 ? 'bg-rose-100 border-rose-400' : weekday === 0 || weekday === 6 ? 'bg-rose-50/30 border-rose-100' : 'bg-white border-slate-200'}`;
         cell.setAttribute('aria-label', `${month}月${day}日週${['日', '一', '二', '三', '四', '五', '六'][weekday]}`);
-        cell.ondragover = event => {
-          if (event.dataTransfer) {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'move';
-          }
-        };
-        cell.ondragenter = event => {
-          event.preventDefault();
-          cell.classList.add('calendar-drop-target');
-        };
-        cell.ondragleave = event => {
-          if (!cell.contains(event.relatedTarget)) {
-            cell.classList.remove('calendar-drop-target');
-          }
-        };
-        cell.ondrop = event => handleSupervisorCalendarDrop(event, date);
-        cell.onclick = event => {
-          if (!selectedSupervisorCalendarItem ||
-              event.target.closest('input, summary, .supervisor-calendar-entry')) return;
-          moveSupervisorCalendarItem(
-            selectedSupervisorCalendarItem.submissionKey,
-            selectedSupervisorCalendarItem.sourceDate,
-            date
-          );
-        };
 
         const dayNumber = document.createElement('div');
         dayNumber.className = `supervisor-calendar-date flex items-baseline gap-1 text-xs font-bold ${weekday === 0 || weekday === 6 ? 'text-rose-500' : 'text-slate-700'}`;
         const dayNumberText = document.createElement('span');
         dayNumberText.textContent = String(day);
-        const weekdayText = document.createElement('span');
-        weekdayText.className = 'text-[10px] font-medium text-slate-500';
-        weekdayText.textContent = `週${['日', '一', '二', '三', '四', '五', '六'][weekday]}`;
-        dayNumber.append(dayNumberText, weekdayText);
+        dayNumber.appendChild(dayNumberText);
         cell.appendChild(dayNumber);
         // 新增每日排班調整按鈕
         const editScheduleButton = document.createElement('button');
@@ -2638,7 +2837,7 @@
 
         if (staffingShortages.length > 0) {
           const shortageBadge = document.createElement('div');
-          shortageBadge.className = 'supervisor-calendar-staffing-shortage rounded bg-pink-100 px-1 py-0.5 text-[8px] font-bold leading-tight text-pink-800';
+          shortageBadge.className = 'supervisor-calendar-staffing-shortage rounded bg-rose-200 px-1 py-0.5 text-[8px] font-bold leading-tight text-rose-900';
           shortageBadge.textContent = `人力不足：${staffingShortages.map(shortage => SHIFT_TYPES[shortage.shift].code).join('、')}`;
           shortageBadge.title = staffingShortages.map(shortage =>
             `${SHIFT_TYPES[shortage.shift].name}需求 ${shortage.required} 人，目前 ${shortage.assigned} 人，缺 ${shortage.required - shortage.assigned} 人`
@@ -2665,6 +2864,7 @@
 
           cell.appendChild(seniorShortageBadge);
         }
+<<<<<<<<< Temporary merge branch 1
         const requirementList = document.createElement('div');
         requirementList.className = 'grid grid-cols-2 gap-1';
         const requirementStyles = {
@@ -2674,25 +2874,34 @@
           F: 'border-emerald-200 text-emerald-700'
         };
         for (const shift of ['D', 'E', 'N', 'F']) {
-          const requirementLabel = document.createElement('div');
+          const requirementLabel = document.createElement('label');
           requirementLabel.className = `flex items-center justify-between gap-0.5 rounded border bg-white px-1 py-0.5 text-[9px] font-semibold ${requirementStyles[shift]}`;
           requirementLabel.textContent = shift;
           requirementLabel.title = `${SHIFT_TYPES[shift].name}需求人數`;
-          const requirementValue = document.createElement('span');
-          requirementValue.className = 'text-slate-700';
-          requirementValue.textContent = String(supervisorStaffingRequirements[date]?.[shift] ?? '—');
-          requirementLabel.appendChild(requirementValue);
+          const requirementInput = document.createElement('input');
+          requirementInput.type = 'number';
+          requirementInput.min = '0';
+          requirementInput.step = '1';
+          requirementInput.value = supervisorStaffingRequirements[date]?.[shift] ?? '';
+          requirementInput.placeholder = '-';
+          requirementInput.setAttribute('aria-label', `${month}/${day} ${SHIFT_TYPES[shift].name}需求人數`);
+          requirementInput.className = 'w-8 rounded border border-slate-200 px-0.5 text-center text-[10px] font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-300';
+          requirementInput.readOnly = true;
+          requirementInput.tabIndex = -1;
+          requirementLabel.appendChild(requirementInput);
           requirementList.appendChild(requirementLabel);
         }
-        const staffingRequirements = document.createElement('details');
-        staffingRequirements.className = 'supervisor-staffing-requirements min-w-0';
-        staffingRequirements.open = !window.matchMedia('(max-width: 640px)').matches;
+        const staffingControls = document.createElement('details');
+        staffingControls.className = 'supervisor-staffing-controls min-w-0';
+        staffingControls.open = !window.matchMedia('(max-width: 640px)').matches;
         const staffingSummary = document.createElement('summary');
         staffingSummary.className = 'cursor-pointer rounded px-1 text-[9px] font-semibold text-slate-500 hover:bg-white';
         staffingSummary.textContent = '人力需求';
-        staffingRequirements.append(staffingSummary, requirementList);
-        cell.appendChild(staffingRequirements);
+        staffingControls.append(staffingSummary, requirementList);
+        cell.appendChild(staffingControls);
 
+=========
+>>>>>>>>> Temporary merge branch 2
         if (dayEntries.length >= 3) {
           const entriesByCategory = new Map();
           for (const entry of dayEntries) {
@@ -2703,32 +2912,138 @@
             entriesByCategory.get(categoryKey).push(entry);
           }
 
-          for (const categoryEntries of entriesByCategory.values()) {
-            const firstEntry = categoryEntries[0];
-            const categoryTitle = firstEntry.item.type === 'LEAVE'
-              ? '休假'
-              : shiftStyles[firstEntry.item.detail]?.label || firstEntry.item.detail;
-            const group = document.createElement('details');
-            group.className = 'min-w-0 rounded border border-slate-200/70 bg-white/70';
+        // 固定顯示各班別清單
+        for (const [categoryKey, categoryEntries] of entriesByCategory) {
+          const isLeave = categoryKey === 'LEAVE';
+          const shift = isLeave ? null : categoryKey.replace('SHIFT_', '');
 
-            const groupHeading = document.createElement('summary');
-            groupHeading.className = 'flex min-h-7 cursor-pointer list-none items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-bold leading-tight text-slate-600 hover:bg-slate-50';
-            groupHeading.setAttribute('aria-label', `展開${categoryTitle}人員，${categoryEntries.length}人`);
-            groupHeading.textContent = `${categoryTitle} (${categoryEntries.length})`;
-            group.appendChild(groupHeading);
+          const categoryTitle = isLeave
+            ? '休假'
+            : shiftStyles[shift]?.label || shift;
 
-            const groupEntries = document.createElement('div');
-            groupEntries.className = 'flex flex-col gap-1 border-t border-slate-100 p-1';
+          const group = document.createElement('details');
+
+          group.className =
+            'supervisor-calendar-group min-w-0 rounded border border-slate-200/70 bg-white/70';
+
+          // 記錄此區塊所屬日期及班別
+          group.dataset.date = date;
+          group.dataset.category = categoryKey;
+
+          // 預設收合清單
+          // 判斷是否為最近一次調班的來源班別
+          const isLastMoveSource =
+            lastSupervisorMove &&
+            lastSupervisorMove.sourceDate === date &&
+            lastSupervisorMove.sourceShift === shift;
+
+          // 判斷是否為最近一次調班的目標班別
+          const isLastMoveTarget =
+            lastSupervisorMove &&
+            lastSupervisorMove.targetDate === date &&
+            lastSupervisorMove.targetShift === shift;
+
+          // 調班成功後，自動展開來源及目標班別
+          group.open =
+            !isSupervisorSchedulePublished() &&
+            Boolean(isLastMoveSource || isLastMoveTarget);
+          // 綁定個別班別的拖曳事件
+          if (!isSupervisorSchedulePublished()) {
+            group.ondragover = event => {
+              if (!activeSupervisorDrag) return;
+
+              event.preventDefault();
+              event.stopPropagation();
+
+              if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = 'move';
+              }
+
+              setSupervisorShiftHighlight(group);
+            };
+
+            group.ondragenter = event => {
+              if (!activeSupervisorDrag) return;
+
+              event.preventDefault();
+              event.stopPropagation();
+
+              setSupervisorShiftHighlight(group);
+            };
+
+            group.ondragleave = event => {
+              if (
+                event.relatedTarget instanceof Node &&
+                group.contains(event.relatedTarget)
+              ) return;
+
+              if (
+                group.classList.contains('supervisor-shift-drop-active') ||
+                group.classList.contains('supervisor-shift-drop-conflict') ||
+                group.classList.contains('supervisor-shift-drop-warning')
+              ) {
+                clearSupervisorShiftHighlight();
+              }
+            };
+
+            group.ondrop = event => {
+              event.preventDefault();
+              event.stopPropagation();
+
+              clearSupervisorShiftHighlight();
+
+              handleSupervisorCalendarDrop(
+                event,
+                date,
+                shift
+              );
+            };
+          };
+
+          const groupHeading = document.createElement('summary');
+
+          groupHeading.className =
+            'flex min-h-7 cursor-pointer list-none items-center justify-between gap-1 px-1.5 py-1 text-[9px] font-bold leading-tight text-slate-600 hover:bg-slate-50';
+
+          groupHeading.setAttribute(
+            'aria-label',
+            `展開${categoryTitle}人員，${categoryEntries.length}人`
+          );
+
+          groupHeading.textContent =
+            `${categoryTitle} (${categoryEntries.length})`;
+
+          group.appendChild(groupHeading);
+
+          const groupEntries = document.createElement('div');
+
+          groupEntries.className =
+            'flex flex-col gap-1 border-t border-slate-100 p-1';
+
+          if (categoryEntries.length === 0) {
+            const emptyEntry = document.createElement('div');
+
+            emptyEntry.className =
+              'py-1 text-center text-[9px] text-slate-400';
+
+            emptyEntry.textContent = '尚無人員';
+
+            groupEntries.appendChild(emptyEntry);
+          } else {
             for (const entry of categoryEntries) {
-              groupEntries.appendChild(createSupervisorCalendarEntry(entry, date, statusStyles, shiftStyles));
+              groupEntries.appendChild(
+                createSupervisorCalendarEntry(
+                  entry,
+                  date,
+                  statusStyles,
+                  shiftStyles
+                )
+              );
             }
-            group.appendChild(groupEntries);
-            cell.appendChild(group);
           }
-        } else {
-          for (const entry of dayEntries) {
-            cell.appendChild(createSupervisorCalendarEntry(entry, date, statusStyles, shiftStyles));
-          }
+
+          group.appendChild(groupEntries);
+          cell.appendChild(group);
         }
 
         grid.appendChild(cell);
@@ -2791,6 +3106,405 @@
         }));
     }
 
+
+    // 透過懸浮垃圾桶取消指定班別
+      function cancelSupervisorCalendarShift(submissionKey, sourceDate) {
+        if (currentUser?.role !== 'supervisor') return;
+
+        if (isSupervisorSchedulePublished()) {
+          showToast('正式班表已公布，無法取消排班。', 'error');
+          return;
+        }
+
+        const submission = supervisorScheduleDrafts[submissionKey];
+
+        // 確認排班資料有效
+        if (
+          !submission ||
+          submissionsStore[submissionKey]?.status !== 'APPROVED' ||
+          submission.department !== currentUser.department ||
+          submission.cycleMonth !== supervisorActiveMonth ||
+          !sourceDate?.startsWith(`${supervisorActiveMonth}-`)
+        ) {
+          showToast('無法取得有效的排班資料。', 'error');
+          return;
+        }
+
+        const currentItem = submission.items[sourceDate];
+
+        // 只允許取消出勤班別
+        if (!currentItem || currentItem.type !== 'SHIFT') {
+          showToast('此日期沒有可取消的班別。', 'error');
+          return;
+        }
+
+        const shiftName =
+          SHIFT_TYPES[currentItem.detail]?.name || currentItem.detail;
+
+        // 取得護理人員的原始預排假申請
+        const originalItem =
+          submissionsStore[submissionKey]?.items[sourceDate];
+
+        const hasOriginalLeave = originalItem?.type === 'LEAVE';
+
+        // 取消班別前再次確認
+        const confirmed = confirm(
+          `確定取消 ${submission.nurseName} 於 ${sourceDate} 的「${shiftName}」嗎？` +
+          (hasOriginalLeave
+            ? `\n\n取消後將恢復原始「${originalItem.detail}」休假需求。`
+            : '')
+        );
+
+        if (!confirmed) return;
+
+                // 若原本有休假需求，恢復原始休假
+        if (hasOriginalLeave) {
+          submission.items[sourceDate] = {
+            ...originalItem
+          };
+        } else {
+          delete submission.items[sourceDate];
+        }
+
+        markSubmissionModified(submission);
+
+        clearSupervisorCalendarMoveSelection();
+        // 更新月曆及人力不足警示
+        renderSupervisorDashboard();
+
+        if (hasOriginalLeave) {
+          showToast(
+            `已取消 ${submission.nurseName} 的${shiftName}，並恢復原始「${originalItem.detail}」。`
+          );
+        } else {
+          showToast(
+            `已取消 ${submission.nurseName} 的${shiftName}。`
+          );
+        }
+      }
+  // 即時檢查目標日期是否存在排班或休假衝突
+  function getSupervisorDropConflict(targetDate, targetShift) {
+    if (!activeSupervisorDrag) return null;
+
+    const {
+      submissionKey,
+      sourceDate
+    } = activeSupervisorDrag;
+
+    const submission = supervisorScheduleDrafts[submissionKey];
+
+    if (!submission) return null;
+
+    const targetItem = submission.items[targetDate];
+
+    const originalItem =
+      submissionsStore[submissionKey]?.items[targetDate];
+
+    // 不同日期已有班別：禁止重複排班
+    if (
+      sourceDate !== targetDate &&
+      targetItem?.type === 'SHIFT'
+    ) {
+      const shiftName =
+        SHIFT_TYPES[targetItem.detail]?.name ||
+        targetItem.detail;
+
+      return {
+        type: 'conflict',
+        message: `此人員已有${shiftName}`,
+        submissionKey,
+        targetDate
+      };
+    }
+
+    // 放回原本位置，不需要警示
+    if (
+      sourceDate === targetDate &&
+      targetItem?.detail === targetShift
+    ) {
+      return null;
+    }
+
+    // 原始休假需求或目前的休假設定
+    const leaveItem =
+      originalItem?.type === 'LEAVE'
+        ? originalItem
+        : targetItem?.type === 'LEAVE'
+          ? targetItem
+          : null;
+
+    if (leaveItem) {
+      return {
+        type: 'warning',
+        message: `原有「${leaveItem.detail}」需求`
+      };
+    }
+
+    return null;
+  }
+
+    // 清除上一次成功調班的標記
+      function clearSupervisorMovedHighlight() {
+        lastSupervisorMove = null;
+
+        document.querySelectorAll(
+          '.supervisor-item-moved'
+        ).forEach(item => {
+          item.classList.remove('supervisor-item-moved');
+        });
+      }
+      // 清除所有目標班別的高亮
+        function clearSupervisorShiftHighlight() {
+            document.querySelectorAll(
+              '.supervisor-shift-drop-active, ' +
+              '.supervisor-shift-drop-conflict, ' +
+              '.supervisor-shift-drop-warning, ' +
+              '.supervisor-item-conflict'
+            ).forEach(element => {
+              element.classList.remove(
+                'supervisor-shift-drop-active',
+                'supervisor-shift-drop-conflict',
+                'supervisor-shift-drop-warning',
+                'supervisor-item-conflict'
+              );
+            });
+
+            document.querySelectorAll(
+              '.supervisor-drop-message'
+            ).forEach(element => {
+              element.remove();
+            });
+          }
+
+        // 設定目前拖曳的目標班別
+        function setSupervisorShiftHighlight(group) {
+            if (!group || !activeSupervisorDrag) {
+              clearSupervisorShiftHighlight();
+              return;
+            }
+
+            // 避免在同一個班別內反覆重建提示
+            if (
+              group.classList.contains('supervisor-shift-drop-active') ||
+              group.classList.contains('supervisor-shift-drop-conflict') ||
+              group.classList.contains('supervisor-shift-drop-warning')
+            ) return;
+
+            clearSupervisorShiftHighlight();
+
+            const targetDate = group.dataset.date;
+            const targetShift =
+              group.dataset.category.replace('SHIFT_', '');
+
+            const conflict = getSupervisorDropConflict(
+              targetDate,
+              targetShift
+            );
+
+            // 無衝突：青綠色
+            if (!conflict) {
+              group.classList.add(
+                'supervisor-shift-drop-active'
+              );
+              return;
+            }
+
+            // 建立衝突提示文字
+            const message = document.createElement('span');
+            message.className = 'supervisor-drop-message';
+            message.textContent = conflict.message;
+
+            if (conflict.type === 'conflict') {
+              // 排班衝突：紅色
+              group.classList.add(
+                'supervisor-shift-drop-conflict'
+              );
+
+              // 標記目標日期中已存在的人員卡片
+              document.querySelectorAll(
+                '.supervisor-calendar-entry'
+              ).forEach(item => {
+                if (
+                  item.dataset.submissionKey === conflict.submissionKey &&
+                  item.dataset.sourceDate === conflict.targetDate
+                ) {
+                  item.classList.add('supervisor-item-conflict');
+                }
+              });
+
+            } else {
+              // 休假衝突：橘黃色
+              group.classList.add(
+                'supervisor-shift-drop-warning'
+              );
+
+              message.classList.add('warning');
+            }
+
+            // 放在班別標題內，收合時也能看到
+            const heading = group.querySelector('summary');
+
+            if (heading) {
+              heading.appendChild(message);
+            }
+          }
+    // 切換懸浮垃圾桶的高亮狀態
+      function setSupervisorTrashHighlight(isActive) {
+        const trashZone = document.getElementById('supervisor-trash-zone');
+        const trashText = document.getElementById('supervisor-trash-text');
+
+        const normalClasses = [
+          'bg-white',
+          'border-slate-300',
+          'text-slate-500'
+        ];
+
+        const activeClasses = [
+          'bg-red-100',
+          'border-red-500',
+          'text-red-600',
+          'scale-110'
+        ];
+
+        trashZone.classList.remove(...normalClasses, ...activeClasses);
+
+        if (isActive) {
+          trashZone.classList.add(...activeClasses);
+          trashText.textContent = '放開以取消排班';
+        } else {
+          trashZone.classList.add(...normalClasses);
+          trashText.textContent = '拖曳至此取消排班';
+        }
+      }
+
+      // 懸浮垃圾桶拖曳事件
+        const supervisorTrashZone =
+          document.getElementById('supervisor-trash-zone');
+
+        // 拖入垃圾桶範圍
+        supervisorTrashZone.ondragover = event => {
+          if (!activeSupervisorDrag) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = 'move';
+          }
+          clearSupervisorShiftHighlight();
+          setSupervisorTrashHighlight(true);
+        };
+
+        // 拖出垃圾桶範圍
+        supervisorTrashZone.ondragleave = event => {
+          if (
+            event.relatedTarget instanceof Node &&
+            supervisorTrashZone.contains(event.relatedTarget)
+          ) return;
+
+          setSupervisorTrashHighlight(false);
+        };
+
+        // 放開滑鼠，執行取消排班
+          supervisorTrashZone.ondrop = event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // 取得目前拖曳的人員資料
+            const dragData = activeSupervisorDrag;
+
+            // 重設並隱藏垃圾桶
+            setSupervisorTrashHighlight(false);
+            supervisorTrashZone.classList.add('hidden');
+
+            activeSupervisorDrag = null;
+
+            if (!dragData) return;
+
+            // 執行取消班別
+            cancelSupervisorCalendarShift(
+              dragData.submissionKey,
+              dragData.sourceDate
+            );
+          };
+
+          // 執行護理長拖曳時的自動捲動
+            function runSupervisorAutoScroll() {
+              if (!activeSupervisorDrag || supervisorAutoScrollSpeed === 0) {
+                stopSupervisorAutoScroll();
+                return;
+              }
+
+              window.scrollBy(0, supervisorAutoScrollSpeed);
+
+              supervisorAutoScrollFrame =
+                requestAnimationFrame(runSupervisorAutoScroll);
+            }
+
+            // 根據滑鼠位置更新自動捲動速度
+            function updateSupervisorAutoScroll(clientY) {
+              if (!activeSupervisorDrag) {
+                stopSupervisorAutoScroll();
+                return;
+              }
+
+              const edgeSize = 100;
+              const maxSpeed = 18;
+              const viewportHeight = window.innerHeight;
+
+              let speed = 0;
+
+              if (clientY < edgeSize) {
+                speed = -maxSpeed * Math.min(
+                  1, (edgeSize - clientY) / edgeSize
+                );
+              } else if (clientY > viewportHeight - edgeSize) {
+                speed = maxSpeed * Math.min(
+                  1, (clientY - (viewportHeight - edgeSize)) / edgeSize
+                );
+              }
+
+              supervisorAutoScrollSpeed = speed;
+
+              if (speed === 0) {
+                stopSupervisorAutoScroll();
+              } else if (supervisorAutoScrollFrame === null) {
+                supervisorAutoScrollFrame =
+                  requestAnimationFrame(runSupervisorAutoScroll);
+              }
+            }
+
+            // 停止自動捲動
+            function stopSupervisorAutoScroll() {
+              if (supervisorAutoScrollFrame !== null) {
+                cancelAnimationFrame(supervisorAutoScrollFrame);
+              }
+
+              supervisorAutoScrollFrame = null;
+              supervisorAutoScrollSpeed = 0;
+            }
+
+            // 拖曳護理人員時，偵測滑鼠位置並控制頁面捲動
+              document.addEventListener('dragover', event => {
+                if (!activeSupervisorDrag) return;
+
+                updateSupervisorAutoScroll(event.clientY);
+              }, true);
+              // 拖曳結束時停止自動捲動
+                document.addEventListener('dragend', () => {
+                  stopSupervisorAutoScroll();
+                }, true);
+
+                // 放下拖曳項目時停止自動捲動
+                document.addEventListener('drop', () => {
+                  stopSupervisorAutoScroll();
+                }, true);
+
+                // 視窗失去焦點時停止自動捲動
+                window.addEventListener('blur', () => {
+                  stopSupervisorAutoScroll();
+                });
+
     function createSupervisorCalendarEntry(entry, date, statusStyles, shiftStyles) {
       const item = document.createElement('div');
       const isLeave = entry.item.type === 'LEAVE';
@@ -2801,8 +3515,11 @@
       item.dataset.sourceDate = date;
       item.tabIndex = 0;
       item.setAttribute('role', 'button');
-      item.draggable = true;
-      item.classList.add('calendar-item-draggable');
+      item.draggable = !isLeave && !isSupervisorSchedulePublished();
+
+      if (item.draggable) {
+        item.classList.add('calendar-item-draggable');
+      }
       const assignmentLabel = isLeave ? `休假：${entry.item.detail}` : shiftStyle?.label || entry.item.detail;
       item.title = `點選後再點目標日期移動，或拖曳 ${entry.nurseName} 的${assignmentLabel}（${statusStyle.label}）至其他日期`;
       item.setAttribute('aria-label', `${entry.nurseName}，${assignmentLabel}，${statusStyle.label}。點選後再點目標日期移動`);
@@ -2817,16 +3534,80 @@
         }
       };
       item.ondragstart = event => {
-        if (!event.dataTransfer) {
+        if (
+          !event.dataTransfer ||
+          isLeave ||
+          isSupervisorSchedulePublished()
+        ) {
           event.preventDefault();
           return;
         }
+
+        // 開始新的拖曳，清除上一次調班標記
+        clearSupervisorMovedHighlight();
+        // 記錄目前拖曳中的人員及班別
+        activeSupervisorDrag = {
+          submissionKey: entry.submissionKey,
+          nurseName: entry.nurseName,
+          sourceDate: date,
+          sourceShift: entry.item.detail
+        };
+
+        // 顯示懸浮垃圾桶
+        document.getElementById('supervisor-trash-zone')
+          .classList.remove('hidden');
+
         event.dataTransfer.effectAllowed = 'move';
+        // 建立單一人員卡片的拖曳預覽
+        const dragPreview = item.cloneNode(true);
+
+        dragPreview.style.position = 'fixed';
+        dragPreview.style.top = '-1000px';
+        dragPreview.style.left = '0';
+        dragPreview.style.width = `${item.offsetWidth}px`;
+        dragPreview.style.backgroundColor = '#eff6ff';
+        dragPreview.style.opacity = '1';
+        dragPreview.style.pointerEvents = 'none';
+
+        document.body.appendChild(dragPreview);
+
+        // 指定只顯示目前拖曳的人員
+        event.dataTransfer.setDragImage(
+          dragPreview,
+          item.offsetWidth / 2,
+          item.offsetHeight / 2
+        );
+
+        // 移除暫時建立的預覽卡片
+        setTimeout(() => {
+          dragPreview.remove();
+        }, 0);
+        // 標記目前正在拖曳的人員
+        item.classList.add('supervisor-item-dragging');
+
         event.dataTransfer.setData('text/plain', JSON.stringify({
           kind: 'supervisor-calendar-item',
           submissionKey: entry.submissionKey,
-          sourceDate: date
+          sourceDate: date,
+          sourceShift: entry.item.detail
         }));
+      };
+
+      // 拖曳結束後清除紀錄並隱藏垃圾桶
+      item.ondragend = () => {
+        activeSupervisorDrag = null;
+
+        // 移除拖曳人員的視覺標記
+        item.classList.remove('supervisor-item-dragging');
+
+        // 清除所有目標班別的高亮
+        clearSupervisorShiftHighlight();
+
+        // 重設並隱藏垃圾桶
+        setSupervisorTrashHighlight(false);
+
+        document.getElementById('supervisor-trash-zone')
+          .classList.add('hidden');
       };
       const nurseName = document.createElement('div');
       nurseName.className = 'font-semibold truncate';
@@ -2844,6 +3625,18 @@
       detail.appendChild(status);
 
       item.append(nurseName, detail);
+
+      // 標記最近一次成功調班的人員
+      if (
+        !isSupervisorSchedulePublished() &&
+        lastSupervisorMove &&
+        lastSupervisorMove.submissionKey === entry.submissionKey &&
+        lastSupervisorMove.targetDate === date &&
+        lastSupervisorMove.targetShift === entry.item.detail
+      ) {
+        item.classList.add('supervisor-item-moved');
+      }
+
       return item;
     }
 
@@ -2883,58 +3676,249 @@
       });
     }
 
-    function handleSupervisorCalendarDrop(event, targetDate) {
-      event.preventDefault();
-      event.currentTarget.classList.remove('calendar-drop-target');
-      if (!event.dataTransfer) return;
+    function handleSupervisorCalendarDrop(event, targetDate, targetShift) {
+        event.preventDefault();
+        event.currentTarget.classList.remove('calendar-drop-target');
+        if (!event.dataTransfer) return;
 
-      let dragData;
-      try {
-        dragData = JSON.parse(event.dataTransfer.getData('text/plain'));
-      } catch (error) {
-        showToast('無法辨識拖曳的排班，請重新操作。', 'error');
+        let dragData;
+        try {
+          dragData = JSON.parse(event.dataTransfer.getData('text/plain'));
+        } catch (error) {
+          showToast('無法辨識拖曳的排班，請重新操作。', 'error');
+          return;
+        }
+
+        if (dragData?.kind !== 'supervisor-calendar-item') return;
+
+        moveSupervisorCalendarItem(
+          dragData.submissionKey,
+          dragData.sourceDate,
+          targetDate,
+          targetShift
+        );
+      }
+
+    function moveSupervisorCalendarItem(submissionKey, sourceDate, targetDate, targetShift) {
+        if (isSupervisorSchedulePublished()) {
+          showToast('正式班表已公布，無法再調整。', 'error');
+          return;
+        }
+
+        const submission = supervisorScheduleDrafts[submissionKey];
+        // 僅允許調整已簽收人員的班表
+      if (submissionsStore[submissionKey]?.status !== 'APPROVED') {
+        showToast('此人員尚未完成簽收，無法調整排班。', 'error');
         return;
       }
 
-      if (dragData?.kind !== 'supervisor-calendar-item') return;
-      moveSupervisorCalendarItem(dragData.submissionKey, dragData.sourceDate, targetDate);
-    }
-    function moveSupervisorCalendarItem(submissionKey, sourceDate, targetDate) {
-      if (isSupervisorSchedulePublished()) {
-        showToast('正式班表已公布，無法再調整。', 'error');
-        return;
-      }
-      const submission = submissionsStore[submissionKey];
-      if (!submission || submission.cycleMonth !== supervisorActiveMonth ||
+        if (!submission || submission.cycleMonth !== supervisorActiveMonth ||
           !sourceDate.startsWith(`${supervisorActiveMonth}-`) ||
           !targetDate.startsWith(`${supervisorActiveMonth}-`)) {
-        showToast('無法移動此日期的排班，請確認目前檢視月份。', 'error');
-        return;
-      }
-      if (sourceDate === targetDate) return;
+          showToast('無法移動此日期的排班，請確認目前檢視月份。', 'error');
+          return;
+        }
 
-      const sourceItem = submission.items[sourceDate];
-      if (!sourceItem) {
-        showToast('來源日期已沒有排班設定，請重新拖曳。', 'error');
-        return;
+        const sourceItem = submission.items[sourceDate];
+
+        if (!sourceItem || sourceItem.type !== 'SHIFT') {
+          showToast('來源日期已沒有可移動的班別。', 'error');
+          return;
+        }
+
+        if (!['D', 'E', 'N', 'F'].includes(targetShift)) {
+          showToast('請選擇有效的目標班別。', 'error');
+          return;
+        }
+
+        // 同一天、相同班別不變更
+        if (sourceDate === targetDate &&
+          sourceItem.detail === targetShift) {
+          return;
+        }
+
+        const targetItem = submission.items[targetDate];
+
+        // 跨日期衝突檢查
+        if (sourceDate !== targetDate && targetItem) {
+
+          // 已有班別：阻擋重複排班
+          if (targetItem.type === 'SHIFT') {
+            showToast(
+              `${submission.nurseName} 於 ${targetDate.slice(5).replace('-', '/')} 已安排 ${SHIFT_TYPES[targetItem.detail].name}，無法重複排班。`,
+              'error'
+            );
+            return;
+          }
+        }
+
+        // 取得護理人員原始申請
+      const originalItems = submissionsStore[submissionKey]?.items || {};
+
+      // 檢查目標日期的原始休假及目前休假
+      const originalTargetItem = originalItems[targetDate];
+
+      const leaveItem = originalTargetItem?.type === 'LEAVE'
+        ? originalTargetItem
+        : targetItem?.type === 'LEAVE'
+          ? targetItem
+          : null;
+
+      // 每次安排至原本有休假需求的日期，都必須確認
+      if (leaveItem) {
+        const confirmed = confirm(
+          `${submission.nurseName} 於 ${targetDate.slice(5).replace('-', '/')} 有「${leaveItem.detail}」休假需求。\n\n` +
+          `確定要安排 ${SHIFT_TYPES[targetShift].name} 嗎？`
+        );
+
+        if (!confirmed) return;
       }
 
-      const targetItem = submission.items[targetDate];
-      if (targetItem) {
-        submission.items[sourceDate] = targetItem;
-      } else {
-        delete submission.items[sourceDate];
-      }
-      submission.items[targetDate] = sourceItem;
-      markSubmissionModified(submission);
+      const sourceShift = sourceItem.detail;
 
-      clearSupervisorCalendarMoveSelection();
-      renderSupervisorDashboard();
-      showToast(`已將 ${submission.nurseName} 的排班移至 ${targetDate.slice(5).replace('-', '/')}。`);
-    }
+        // 跨日期移動時，恢復來源日期的原始休假
+      if (sourceDate !== targetDate) {
+        const originalSourceItem = originalItems[sourceDate];
+
+        if (originalSourceItem?.type === 'LEAVE') {
+          submission.items[sourceDate] = {
+            ...originalSourceItem
+          };
+        } else {
+          delete submission.items[sourceDate];
+        }
+      }
+
+        // 建立新的排班
+        submission.items[targetDate] = {
+          ...sourceItem,
+          type: 'SHIFT',
+          detail: targetShift
+        };
+        markSubmissionModified(submission);
+        // 記錄本次成功調班的來源與目標
+      lastSupervisorMove = {
+        submissionKey,
+        sourceDate,
+        sourceShift,
+        targetDate,
+        targetShift
+      };
+
+        clearSupervisorCalendarMoveSelection();
+        renderSupervisorDashboard();
+
+        showToast(
+          `${submission.nurseName}：${sourceDate.slice(5).replace('-', '/')} ${SHIFT_TYPES[sourceShift].name} → ${targetDate.slice(5).replace('-', '/')} ${SHIFT_TYPES[targetShift].name}`
+        );
+      }
 
     // 確認並公布正式班表
     // 開啟護理長排班調整彈窗
+    // 開啟護理站人力需求設定視窗
+    // 渲染護理站人力需求設定表格
+      // 渲染護理站人力需求設定表格
+        function renderNursingStationSettings() {
+          const tbody = document.getElementById('nursing-station-settings-body');
+          if (!tbody) return;
+
+          tbody.innerHTML = '';
+
+          const currentStationId = currentUser?.stationId;
+
+          Object.entries(NURSING_STATION_CONFIG).forEach(([stationId, requirements]) => {
+            const row = document.createElement('tr');
+
+            // 判斷是否為護理長所屬的護理站
+            const isEditable =
+              currentUser?.role === 'supervisor' &&
+              stationId === currentStationId;
+
+            row.className = isEditable ? 'bg-teal-50' : '';
+
+            row.innerHTML = `
+            <td class="px-3 py-3 font-bold ${isEditable ? 'text-teal-700' : 'text-slate-700'}">
+                ${stationId}
+                ${isEditable ? `
+                    <span class="block text-xs font-normal text-teal-600 mt-1">
+                        所屬護理站
+                    </span>
+                ` : ''}
+            </td>
+
+            ${['D', 'E', 'N', 'F'].map(shift => `
+                <td class="px-3 py-3">
+                    <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="${requirements[shift]}"
+                        data-station="${stationId}"
+                        data-shift="${shift}"
+                        ${isEditable ? '' : 'disabled'}
+                        class="w-16 px-2 py-2 text-center border rounded-lg
+                        ${isEditable
+                ? 'bg-white border-teal-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500'
+                : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'}"
+                    >
+                </td>
+            `).join('')}
+        `;
+
+            tbody.appendChild(row);
+          });
+        }
+
+        // 儲存護理站人力需求設定
+          function saveNursingStationSettings() {
+            if (currentUser?.role !== 'supervisor') return;
+
+            const stationId = currentUser.stationId;
+
+            if (!NURSING_STATION_CONFIG[stationId]) return;
+
+            const newRequirements = {};
+
+            for (const shift of ['D', 'E', 'N', 'F']) {
+              const input = document.querySelector(
+                `#nursing-station-settings-body input[data-station="${stationId}"][data-shift="${shift}"]`
+              );
+
+              if (!input) return;
+
+              const value = Number(input.value);
+
+              if (input.value.trim() === '' ||
+                !Number.isInteger(value) ||
+                value < 0) {
+                alert('人力需求必須為大於或等於 0 的整數。');
+                input.focus();
+                return;
+              }
+
+              newRequirements[shift] = value;
+            }
+
+            // 所有欄位檢查通過後才更新設定
+            NURSING_STATION_CONFIG[stationId] = newRequirements;
+
+            // 關閉設定視窗
+            closeModal('nursing-station-settings-modal');
+
+            // 重新渲染護理長頁面及人力需求
+            renderSupervisorDashboard();
+
+            // 顯示儲存成功提示
+            showToast(`${stationId} 護理站人力需求設定已更新。`);
+          }
+
+      function openNursingStationSettings() {
+          if (currentUser?.role !== 'supervisor') return;
+
+          renderNursingStationSettings();
+
+          openModal('nursing-station-settings-modal');
+        }
       function openSupervisorScheduleEditor(date) {
         if (currentUser?.role !== 'supervisor') return;
 
@@ -2946,14 +3930,15 @@
           return;
         }
 
-        const staff = Object.entries(submissionsStore).filter(
+        const staff = Object.entries(supervisorScheduleDrafts).filter(
           ([key, sub]) =>
             sub.cycleMonth === supervisorActiveMonth &&
-            sub.department === currentUser.department
+            sub.department === currentUser.department &&
+            submissionsStore[key]?.status === 'APPROVED'
         );
 
         if (staff.length === 0) {
-          showToast('此月份尚無護理人員排班資料。', 'error');
+          showToast('此月份尚無已簽收的護理人員排班資料。', 'error');
           return;
         }
 
@@ -2985,8 +3970,7 @@
       // 顯示目前選取人員的排班
       function updateSupervisorEditorCurrentItem() {
         const key = document.getElementById('supervisor-editor-nurse').value;
-        const submission = submissionsStore[key];
-
+        const submission = supervisorScheduleDrafts[key];
         const currentItem = submission?.items[supervisorEditorDate];
 
         const currentText = document.getElementById('supervisor-editor-current-item');
@@ -3061,13 +4045,14 @@
         const type = document.getElementById('supervisor-editor-type').value;
         const detail = document.getElementById('supervisor-editor-detail').value;
 
-        const submission = submissionsStore[key];
+        const submission = supervisorScheduleDrafts[key];
 
         if (!submission ||
+          submissionsStore[key]?.status !== 'APPROVED' ||
           submission.department !== currentUser.department ||
           submission.cycleMonth !== supervisorActiveMonth ||
           !supervisorEditorDate?.startsWith(`${supervisorActiveMonth}-`)) {
-          showToast('無法取得有效的排班資料。', 'error');
+          showToast('無法取得有效的已簽收排班資料。', 'error');
           return;
         }
 
@@ -3080,6 +4065,29 @@
           return;
         }
 
+        // 取得原始申請與目前排班草稿
+        const originalItem =
+          submissionsStore[key]?.items[supervisorEditorDate];
+
+        const currentItem =
+          submission.items[supervisorEditorDate];
+
+        // 檢查原始休假或目前休假
+        const leaveItem = originalItem?.type === 'LEAVE'
+          ? originalItem
+          : currentItem?.type === 'LEAVE'
+            ? currentItem
+            : null;
+
+        // 將休假改為出勤時，必須再次確認
+        if (type === 'SHIFT' && leaveItem) {
+          const confirmed = confirm(
+            `${submission.nurseName} 於 ${supervisorEditorDate} 有「${leaveItem.detail}」休假需求。\n\n` +
+            `確定要安排 ${SHIFT_TYPES[detail].name} 嗎？`
+          );
+
+          if (!confirmed) return;
+        }
         // 新增或覆蓋該日期的安排
         submission.items[supervisorEditorDate] = {
           type: type,
@@ -3110,13 +4118,14 @@
         }
 
         const key = document.getElementById('supervisor-editor-nurse').value;
-        const submission = submissionsStore[key];
+        const submission = supervisorScheduleDrafts[key];
 
         if (!submission ||
+          submissionsStore[key]?.status !== 'APPROVED' ||
           submission.department !== currentUser.department ||
           submission.cycleMonth !== supervisorActiveMonth ||
           !supervisorEditorDate?.startsWith(`${supervisorActiveMonth}-`)) {
-          showToast('無法取得有效的排班資料。', 'error');
+          showToast('無法取得有效的已簽收排班資料。', 'error');
           return;
         }
 
@@ -3125,25 +4134,186 @@
           return;
         }
 
+        const itemToClear = submission.items[supervisorEditorDate];
+
+        const itemName = itemToClear.type === 'SHIFT'
+          ? SHIFT_TYPES[itemToClear.detail]?.name || itemToClear.detail
+          : itemToClear.detail;
+
+        const itemType = itemToClear.type === 'SHIFT'
+          ? '班別'
+          : '假別';
+
         if (!confirm(
-          `確定清除 ${submission.nurseName} 於 ${supervisorEditorDate} 的排班嗎？`
+          `確定清除 ${submission.nurseName} 於 ${supervisorEditorDate} 的${itemType}「${itemName}」嗎？`
         )) return;
 
-        delete submission.items[supervisorEditorDate];
+        // 取得目前安排及原始申請
+        const currentItem = submission.items[supervisorEditorDate];
+        const originalItem =
+          submissionsStore[key]?.items[supervisorEditorDate];
+
+        // 清除出勤班別時，恢復原始休假
+        if (
+          currentItem?.type === 'SHIFT' &&
+          originalItem?.type === 'LEAVE'
+        ) {
+          submission.items[supervisorEditorDate] = {
+            ...originalItem
+          };
+        } else {
+          delete submission.items[supervisorEditorDate];
+        }
+
         markSubmissionModified(submission);
 
         closeModal('supervisor-schedule-editor-modal');
 
         renderSupervisorDashboard();
 
-        showToast('已清除指定日期的排班。');
+        if (
+          currentItem?.type === 'SHIFT' &&
+          originalItem?.type === 'LEAVE'
+        ) {
+          showToast(`已取消班別，並恢復原始「${originalItem.detail}」。`);
+        } else {
+          showToast(`已清除指定日期的「${itemName}」。`);
+        }
       }
+
       function isSupervisorSchedulePublished() {
           const stationId = currentUser.stationId || '5E';
           const key = `${stationId}_${supervisorActiveMonth}`;
 
           return Boolean(publishedSchedules[key]);
         }
+
+        // 顯示正式班表公布違規結果
+          function showPublishValidationModal(
+            hardViolations,
+            staffingErrors,
+            seniorErrors
+          ) {
+            const content = document.getElementById(
+              'publish-validation-content'
+            );
+
+            if (!content) return;
+
+            content.innerHTML = '';
+
+            const sections = [
+              {
+                title: '排班規則不符',
+                errors: hardViolations,
+                style: 'bg-rose-50 border-rose-200',
+                titleStyle: 'text-rose-800'
+              },
+              {
+                title: '人力不足',
+                errors: staffingErrors,
+                style: 'bg-rose-50 border-rose-200',
+                titleStyle: 'text-rose-800'
+              },
+              {
+                title: '職級不足',
+                errors: seniorErrors,
+                style: 'bg-amber-50 border-amber-200',
+                titleStyle: 'text-amber-800'
+              }
+            ];
+
+            for (const section of sections) {
+              if (section.errors.length === 0) continue;
+
+              const box = document.createElement('div');
+
+              box.className =
+                `rounded-xl border p-4 ${section.style}`;
+
+              const heading = document.createElement('h3');
+
+              heading.className =
+                `font-bold mb-3 ${section.titleStyle}`;
+
+              heading.textContent =
+                `${section.title}（${section.errors.length} 項）`;
+
+              box.appendChild(heading);
+
+              const list = document.createElement('ul');
+              list.className =
+                'list-disc pl-5 space-y-1 text-sm text-slate-700';
+
+              for (const error of section.errors) {
+                const li = document.createElement('li');
+                li.textContent = error;
+                list.appendChild(li);
+              }
+
+              box.appendChild(list);
+              content.appendChild(box);
+            }
+
+            openModal('publish-validation-modal');
+          }
+
+          // 切換護理長功能頁籤
+            function switchSupervisorTab(tab) {
+              if (tab !== 'review' && tab !== 'schedule') return;
+
+              const isReview = tab === 'review';
+
+              const statisticsSection = document.getElementById(
+                'supervisor-statistics-section'
+              );
+
+              const reviewSection = document.getElementById(
+                'supervisor-review-section'
+              );
+
+              const publishSection = document.getElementById(
+                'supervisor-publish-section'
+              );
+
+              const scheduleSection = document.getElementById(
+                'supervisor-schedule-section'
+              );
+
+              // 申請簽收區塊
+              statisticsSection.classList.toggle('hidden', !isReview);
+              statisticsSection.classList.toggle('grid', isReview);
+
+              reviewSection.classList.toggle('hidden', !isReview);
+              reviewSection.classList.toggle('flex', isReview);
+
+              // 排班管理區塊
+              publishSection.classList.toggle('hidden', isReview);
+              publishSection.classList.toggle('flex', !isReview);
+
+              scheduleSection.classList.toggle('hidden', isReview);
+
+              // 更新頁籤選取樣式
+              const reviewButton = document.getElementById(
+                'btn-supervisor-review-tab'
+              );
+
+              const scheduleButton = document.getElementById(
+                'btn-supervisor-schedule-tab'
+              );
+
+              const activeStyle =
+                'flex-1 px-4 py-3 rounded-lg bg-teal-600 text-white text-sm font-semibold transition';
+
+              const inactiveStyle =
+                'flex-1 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-200 text-sm font-semibold transition';
+
+              reviewButton.className =
+                isReview ? activeStyle : inactiveStyle;
+
+              scheduleButton.className =
+                isReview ? inactiveStyle : activeStyle;
+            }
       function publishFinalSchedule() {
         if (currentUser?.role !== 'supervisor') return;
 
@@ -3157,22 +4327,22 @@
           return;
         }
 
-        // 取得目前月份及單位的排班資料
-        const staff = Object.values(submissionsStore).filter(sub =>
-          sub.cycleMonth === month &&
-          sub.department === currentUser.department
+        // 取得目前月份及單位的原始預排假申請
+        const originalStaff = Object.entries(submissionsStore).filter(
+          ([key, sub]) =>
+            sub.cycleMonth === month &&
+            sub.department === currentUser.department
         );
 
-        // 檢查是否有排班資料
-        if (staff.length === 0 ||
-          staff.every(sub => Object.keys(sub.items).length === 0)) {
-          showToast('此月份尚無排班資料，無法公布。', 'error');
+        // 檢查是否有護理人員申請資料
+        if (originalStaff.length === 0) {
+          showToast('此月份尚無護理人員申請資料，無法公布。', 'error');
           return;
         }
 
-        // 檢查是否所有申請均已簽收
-        const unsigned = staff.filter(sub =>
-          sub.status !== 'APPROVED'
+        // 使用原始申請檢查簽收狀態
+        const unsigned = originalStaff.filter(
+          ([key, sub]) => sub.status !== 'APPROVED'
         );
 
         if (unsigned.length > 0) {
@@ -3180,6 +4350,29 @@
             `尚有 ${unsigned.length} 位護理人員未完成簽收，無法公布。`,
             'error'
           );
+          return;
+        }
+
+        // 確保每位已簽收人員皆有獨立排班草稿
+        for (const [submissionKey, sub] of originalStaff) {
+          initializeSupervisorScheduleDraft(submissionKey);
+        }
+
+        // 取得護理長調整後的排班草稿
+        const staff = originalStaff.map(
+          ([submissionKey, sub]) =>
+            supervisorScheduleDrafts[submissionKey]
+        );
+
+        // 檢查排班草稿是否完整
+        if (staff.some(sub => !sub)) {
+          showToast('部分護理人員缺少排班草稿，無法公布。', 'error');
+          return;
+        }
+
+        // 檢查是否有排班資料
+        if (staff.every(sub => Object.keys(sub.items).length === 0)) {
+          showToast('此月份尚無排班資料，無法公布。', 'error');
           return;
         }
 
@@ -3220,15 +4413,6 @@
           }
         }
 
-        // 有明確排班違規時禁止公布
-        if (hardViolations.length > 0) {
-          alert(
-            '班表仍有以下違規項目，請先修正：\n\n' +
-            hardViolations.join('\n')
-          );
-          return;
-        }
-
         // 檢查每日固定人力需求與職級配置
         initializeSupervisorStaffingRequirements();
 
@@ -3261,12 +4445,18 @@
           }
         }
 
-        // 有人力或職級不足時，禁止公布
-        if (staffingErrors.length > 0 || seniorErrors.length > 0) {
-          alert(
-            '正式班表尚未符合公布條件，請先調整：\n\n' +
-            [...staffingErrors, ...seniorErrors].join('\n')
+        // 整合所有公布違規項目
+        if (
+          hardViolations.length > 0 ||
+          staffingErrors.length > 0 ||
+          seniorErrors.length > 0
+        ) {
+          showPublishValidationModal(
+            hardViolations,
+            staffingErrors,
+            seniorErrors
           );
+
           return;
         }
 
@@ -3285,11 +4475,12 @@
         if (!confirm(message)) return;
 
         // 建立正式班表快照
-        publishedSchedules[key] = {
+       publishedSchedules[key] = {
           month: month,
           stationId: stationId,
           publishedAt: new Date().toLocaleString('zh-TW'),
           publishedBy: currentUser.name,
+          staffingRequirements: { ...NURSING_STATION_CONFIG[stationId] },
           schedules: JSON.parse(JSON.stringify(staff))
         };
 
@@ -3327,19 +4518,39 @@
           button.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> 公布正式班表';
         }
       }
-    
+    // 根據護理人員的原始申請建立排班草稿
+      function initializeSupervisorScheduleDraft(key) {
+        const submission = submissionsStore[key];
+
+        if (!submission || submission.status !== 'APPROVED') {
+          return null;
+        }
+
+        // 僅在尚未建立草稿時複製原始申請
+        if (!supervisorScheduleDrafts[key]) {
+          supervisorScheduleDrafts[key] = JSON.parse(
+            JSON.stringify(submission)
+          );
+        }
+
+        return supervisorScheduleDrafts[key];
+      }
   function approveSingleSubmission(key) {
-    if (isSupervisorSchedulePublished()) {
-      showToast('正式班表已公布，無法再變更簽收狀態。', 'error');
-      return;
-    }
-    if (
-      currentUser?.role === 'supervisor' &&
-      submissionsStore[key]?.status === 'PENDING'
-    ) {
+      if (isSupervisorSchedulePublished()) {
+        showToast('正式班表已公布，無法再變更簽收狀態。', 'error');
+        return;
+      }
+
+      if (
+        currentUser?.role === 'supervisor' &&
+        submissionsStore[key]?.status === 'PENDING'
+      ) {
         submissionsStore[key].status = 'APPROVED';
         submissionsStore[key].rejectReason = '';
         markSubmissionModified(submissionsStore[key]);
+
+        // 建立獨立的護理長排班草稿
+        initializeSupervisorScheduleDraft(key);
         renderSupervisorDashboard();
         showToast(`已簽收 ${submissionsStore[key].nurseName} 的班表。`);
       }
@@ -3362,6 +4573,7 @@
       showToast(`已簽收 ${count} 位同仁的班表！`);
     }
   
+<<<<<<<<< Temporary merge branch 1
   function resetSubmissionToPending(key) {
     if (isSupervisorSchedulePublished()) {
       showToast('正式班表已公布，無法再變更簽收狀態。', 'error');
@@ -3377,6 +4589,30 @@
       }
     }
 
+    function triggerAiAdvisor() {
+      const card = document.getElementById('ai-advisor-card');
+      card.classList.remove('hidden');
+
+      // 模擬 AI 代理人彙整自然語言建議
+      document.getElementById('ai-insight-hotspot').innerHTML = `
+        分析 <strong>11/07 (六)</strong> 全單位預排假，發現陳雅婷、張志偉、黃馨儀等 3 人皆申請休假，留守僅剩 2 位正職白班，<span class="text-rose-700 font-semibold">達到三級人力警戒線</span>。
+      `;
+      document.getElementById('ai-insight-float').innerHTML = `
+        偵測到林小美於 <strong>11/12 (四)</strong> 與 <strong>11/20 (五)</strong> 表達機動班意願，可適度平衡當週小夜班人力缺額。
+      `;
+      document.getElementById('ai-insight-suggestion').innerHTML = `
+        建議與林小美溝通將 11/04 特休移至 11/07 協調出勤；<strong>請注意：此為 AI 模式推論，最終調整請護理長依科室實務決定。</strong>
+      `;
+
+      showToast("AI 人力配置分析已更新完成。");
+    }
+
+    function closeAiAdvisor() {
+      document.getElementById('ai-advisor-card').classList.add('hidden');
+    }
+
+=========
+>>>>>>>>> Temporary merge branch 2
     function showMonthlySummary() {
         const submission = getMyPublishedSchedule();
 
