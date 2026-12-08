@@ -163,7 +163,6 @@
         padding: 0.375rem 0.5rem;
         font-size: 0.75rem;
       }
-<<<<<<<<< Temporary merge branch 1
       .supervisor-staffing-controls > summary {
         min-height: 2.75rem;
         display: flex;
@@ -180,8 +179,6 @@
         min-height: 2.25rem;
         font-size: 0.875rem;
       }
-=========
->>>>>>>>> Temporary merge branch 2
       .supervisor-calendar-entry {
         padding: 0.5rem;
         font-size: 0.75rem;
@@ -319,26 +316,7 @@
             <i class="fa-solid fa-hospital-user"></i>
           </div>
           <h2 class="text-2xl font-bold text-slate-800">系統身份登入</h2>
-<<<<<<<<< Temporary merge branch 1
-          <p class="text-sm text-slate-500 mt-1">請選擇登入角色或使用快速模擬切換</p>
-        </div>
-
-        <!-- 快速切換示範按鈕 -->
-        <div class="mb-6 p-3 bg-slate-50 rounded-xl border border-slate-200">
-          <label class="block text-xs font-semibold text-slate-500 mb-2">快速身份切換 (原型展示專用)：</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="quickFillLogin('nurse')" class="px-3 py-2 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
-              <i class="fa-solid fa-user-nurse text-teal-600"></i>
-              <span>護理人員 (林小美)</span>
-            </button>
-            <button type="button" onclick="quickFillLogin('supervisor')" class="px-3 py-2 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-medium text-slate-700 flex items-center justify-center space-x-1.5 transition">
-              <i class="fa-solid fa-user-tie text-indigo-600"></i>
-              <span>主管護理長 (陳督導)</span>
-            </button>
-          </div>
-=========
           <p class="text-sm text-slate-500 mt-1">系統會依帳號判斷角色：N 開頭為護理人員，S 開頭為護理長</p>
->>>>>>>>> Temporary merge branch 2
         </div>
 
         <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -349,6 +327,7 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">登入密碼</label>
             <input type="password" id="login-password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-sm outline-none transition">
+            <p class="mt-1 text-[11px] text-slate-400">原型展示模式：密碼目前只檢查是否輸入，不驗證帳密。</p>
           </div>
           <button type="submit" class="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg shadow-sm hover:shadow transition flex items-center justify-center space-x-2">
             <span>進入系統</span>
@@ -823,11 +802,7 @@
           <button type="button" class="ml-2 font-semibold underline" onclick="clearSupervisorCalendarMoveSelection()">取消</button>
         </div>
         <div id="supervisor-calendar-grid" class="grid grid-cols-7 gap-1" aria-label="每日班別與休假月曆"></div>
-<<<<<<<<< Temporary merge branch 1
         <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求，仍可在日期格設定各班別需求人數。</p>
-=========
-        <p id="supervisor-calendar-empty" class="hidden mt-3 text-center text-xs text-slate-400">此月份尚無同仁登記的班別或休假需求。</p>
->>>>>>>>> Temporary merge branch 2
       </div>
     </section>
   </main>
@@ -1111,59 +1086,6 @@
     </div>
   </div>
 
-<<<<<<<<< Temporary merge branch 1
-  <!-- 彈窗 2: 需求探索待確認事項與邊界說明 Modal -->
-  <div id="unconfirmed-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 flex flex-col space-y-4 max-h-[85vh] overflow-y-auto custom-scrollbar">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="font-bold text-slate-800 text-base flex items-center space-x-2">
-          <i class="fa-solid fa-clipboard-question text-teal-600"></i>
-          <span>專案初期：尚未定案之規則、合理假設與訪談問題清單</span>
-        </h3>
-        <button onclick="closeModal('unconfirmed-modal')" class="text-slate-400 hover:text-slate-600">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="space-y-4 text-xs text-slate-600">
-        <div>
-          <h4 class="font-bold text-slate-800 text-sm mb-1 text-teal-800">1. 目前原型的已知規則與邊界</h4>
-          <ul class="list-disc list-inside space-y-1 bg-slate-50 p-3 rounded-lg border border-slate-200">
-            <li><strong>25 號～1 號封關凍結</strong>：當模擬時間達到 25 號時，表單鎖定為唯讀，不允許送出或主管退件。</li>
-            <li><strong>互斥防呆</strong>：同一天不允許同時存在休假與上班意向。</li>
-            <li><strong>班別間隔明確規定</strong>：前一日大夜班（下班時間 08:00），隔日不得接白班（上班時間 08:00），休息時間不足 11 小時強制阻擋。</li>
-            <li><strong>納入機動班 (F)</strong>：作為出勤意願的一種，用於彈性待命與備勤支援。</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-800 text-sm mb-1 text-amber-800">2. 合理假設 (尚未有正式醫院規範前之暫定設計)</h4>
-          <ul class="list-disc list-inside space-y-1 bg-amber-50 p-3 rounded-lg border border-amber-200">
-            <li>假設每人每月最多可預選 <strong>8 天休假</strong>，週末假日最多預選 <strong>2 天</strong>。</li>
-            <li>假設機動班的上工時間彈性，但若前日為大夜班，仍應保持基本間隔防呆。</li>
-            <li>護理長以「整張申請單」為簽收單位。</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-800 text-sm mb-1 text-rose-800">3. 需向指導老師或臨床同仁確認的核心問題</h4>
-          <ul class="list-disc list-inside space-y-1 bg-rose-50 p-3 rounded-lg border border-rose-200">
-            <li><strong>未簽收班表在 25 號凍結時之處置</strong>：護理長若未於 24 號前完成簽收，系統應如何處理？</li>
-            <li><strong>志願序需求</strong>：護理人員是否需要表達「第一志願白班、第二志願機動班」的多重意願？</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="pt-2 flex justify-end">
-        <button type="button" onclick="closeModal('unconfirmed-modal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-          我已瞭解
-        </button>
-      </div>
-    </div>
-  </div>
-
-=========
->>>>>>>>> Temporary merge branch 2
   <!-- 每月排班與休假統整 -->
   <div id="monthly-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
 
@@ -2684,7 +2606,6 @@
       renderSupervisorDashboard();
     }
 
-<<<<<<<<< Temporary merge branch 1
     function updateStaffingRequirement(date, shift, value) {
       const requirements = supervisorStaffingRequirements[date] || {};
       if (value === '') {
@@ -2709,10 +2630,15 @@
       supervisorStaffingRequirements[date] = requirements;
       renderSupervisorCalendar();
       showToast(`已設定 ${date.slice(5).replace('-', '/')} ${SHIFT_TYPES[shift].name}需求 ${requiredStaff} 人。`);
-=========
+    }
+
     function renderSupervisorStaffingPanel() {
       const stationId = currentUser?.stationId || '5E';
-      const requirements = NURSING_STATION_CONFIG[stationId] || NURSING_STATION_CONFIG['5E'];
+      const key = `${stationId}_${supervisorActiveMonth}`;
+      const published = publishedSchedules[key];
+      const requirements = published?.staffingRequirements
+        ?? NURSING_STATION_CONFIG[stationId]
+        ?? NURSING_STATION_CONFIG['5E'];
       const panel = document.getElementById('supervisor-staffing-panel');
       const list = document.getElementById('supervisor-staffing-list');
       if (!panel || !list) return;
@@ -2751,7 +2677,6 @@
 
       const heading = panel.querySelector('h4');
       if (heading) heading.textContent = `${stationId} 人力需求`;
->>>>>>>>> Temporary merge branch 2
     }
 
     function renderSupervisorCalendar() {
@@ -2766,6 +2691,16 @@
       const daysInMonth = new Date(year, month, 0).getDate();
       const entriesByDate = {};
       let entryCount = 0;
+
+      for (const [key, submission] of Object.entries(submissionsStore)) {
+        if (
+          submission.cycleMonth === supervisorActiveMonth &&
+          submission.department === currentUser?.department &&
+          submission.status === 'APPROVED'
+        ) {
+          initializeSupervisorScheduleDraft(key);
+        }
+      }
 
       for (const [key, sub] of Object.entries(supervisorScheduleDrafts)) {
         if (sub.cycleMonth !== supervisorActiveMonth) continue;
@@ -2864,7 +2799,6 @@
 
           cell.appendChild(seniorShortageBadge);
         }
-<<<<<<<<< Temporary merge branch 1
         const requirementList = document.createElement('div');
         requirementList.className = 'grid grid-cols-2 gap-1';
         const requirementStyles = {
@@ -2900,17 +2834,22 @@
         staffingControls.append(staffingSummary, requirementList);
         cell.appendChild(staffingControls);
 
-=========
->>>>>>>>> Temporary merge branch 2
-        if (dayEntries.length >= 3) {
-          const entriesByCategory = new Map();
-          for (const entry of dayEntries) {
-            const categoryKey = entry.item.type === 'LEAVE'
-              ? 'LEAVE'
-              : `${entry.item.type}_${entry.item.detail}`;
-            if (!entriesByCategory.has(categoryKey)) entriesByCategory.set(categoryKey, []);
-            entriesByCategory.get(categoryKey).push(entry);
+        const entriesByCategory = new Map([
+          ['SHIFT_D', []],
+          ['SHIFT_E', []],
+          ['SHIFT_N', []],
+          ['SHIFT_F', []],
+        ]);
+
+        for (const entry of dayEntries) {
+          if (entry.item.type !== 'SHIFT') continue;
+
+          const categoryKey = `SHIFT_${entry.item.detail}`;
+          if (!entriesByCategory.has(categoryKey)) {
+            entriesByCategory.set(categoryKey, []);
           }
+          entriesByCategory.get(categoryKey).push(entry);
+        }
 
         // 固定顯示各班別清單
         for (const [categoryKey, categoryEntries] of entriesByCategory) {
@@ -4573,7 +4512,6 @@
       showToast(`已簽收 ${count} 位同仁的班表！`);
     }
   
-<<<<<<<<< Temporary merge branch 1
   function resetSubmissionToPending(key) {
     if (isSupervisorSchedulePublished()) {
       showToast('正式班表已公布，無法再變更簽收狀態。', 'error');
@@ -4611,8 +4549,6 @@
       document.getElementById('ai-advisor-card').classList.add('hidden');
     }
 
-=========
->>>>>>>>> Temporary merge branch 2
     function showMonthlySummary() {
         const submission = getMyPublishedSchedule();
 
