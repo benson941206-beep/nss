@@ -145,7 +145,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 0.5rem;
       }
-      #supervisor-calendar-grid > .supervisor-calendar-empty-cell {
+      #supervisor-calendar-grid > .supervisor-calendar-previous-month-cell {
         display: none;
       }
       .supervisor-calendar-day {
@@ -159,7 +159,8 @@
         border-bottom: 1px solid #e2e8f0;
         font-size: 0.875rem;
       }
-      .supervisor-calendar-staffing-shortage {
+      .supervisor-calendar-staffing-shortage,
+      .supervisor-calendar-senior-shortage {
         padding: 0.375rem 0.5rem;
         font-size: 0.75rem;
       }
@@ -265,9 +266,9 @@
               <option value="REAL_TIME">使用電腦目前時間</option>
             </optgroup>
             <optgroup label="展示情境">
-              <option value="2026-10-18T09:00:00" selected>10/18 09:00 (開放填報期)</option>
-              <option value="2026-10-24T23:30:00">10/24 23:30 (截止倒數)</option>
-              <option value="2026-10-26T00:01:00">10/26 00:01 (封關凍結期)</option>
+              <option value="2026-11-18T09:00:00" selected>11/18 09:00 (開放填報期)</option>
+              <option value="2026-11-24T23:30:00">11/24 23:30 (截止倒數)</option>
+              <option value="2026-11-26T00:01:00">11/26 00:01 (封關凍結期)</option>
             </optgroup>
           </select>
         </div>
@@ -300,7 +301,6 @@
             <i class="fa-solid fa-hospital-user"></i>
           </div>
           <h2 class="text-2xl font-bold text-slate-800">系統身份登入</h2>
-          <p class="text-sm text-slate-500 mt-1">系統會依帳號判斷角色：N 開頭為護理人員，S 開頭為護理長</p>
         </div>
 
         <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -317,10 +317,6 @@
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
         </form>
-
-        <div class="mt-6 text-center text-xs text-slate-400">
-          <i class="fa-solid fa-shield-halved mr-1"></i> 資料目前僅留存於本機瀏覽器暫存 (In-Memory / LocalStorage)
-        </div>
       </div>
     </section>
 
@@ -354,8 +350,8 @@
               <span class="text-xs text-slate-500 font-medium pl-2">目標排班月份:</span>
               <select id="target-month-select" onchange="handleMonthChange(this.value)"
                 class="bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none">
-                <option value="2026-11">2026 年 11 月 (下個月)</option>
-                <option value="2026-12">2026 年 12 月 (開放填寫)</option>
+                <option value="2026-12">2026 年 12 月 (下個月)</option>
+                <option value="2027-01">2027 年 1 月 (開放填寫)</option>
               </select>
             </div>
 
@@ -629,8 +625,8 @@
           <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs">
             <span class="text-slate-500">排班期別: </span>
             <select id="supervisor-month-select" onchange="handleSupervisorMonthChange(this.value)" class="bg-transparent font-bold text-slate-800 focus:outline-none">
-              <option value="2026-11">2026 年 11 月</option>
               <option value="2026-12">2026 年 12 月</option>
+              <option value="2027-01">2027 年 1 月</option>
             </select>
           </div>
           <!-- 護理站設定檔按鈕 -->
@@ -780,6 +776,7 @@
           <div>週五</div>
           <div class="text-rose-500">週六</div>
         </div>
+        <p class="hidden sm:block mb-2 text-xs text-slate-400">淡色日期為上個月，僅供月曆對齊，無法編輯。</p>
         <div id="supervisor-calendar-move-hint" class="hidden mb-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs text-teal-800" role="status" aria-live="polite">
           <span id="supervisor-calendar-move-message"></span>
           <button type="button" class="ml-2 font-semibold underline" onclick="clearSupervisorCalendarMoveSelection()">取消</button>
@@ -1192,7 +1189,7 @@
       </div>
 
       <p class="text-xs text-slate-500">
-        請再次核對您在 <strong class="text-slate-700">2026年11月</strong> 提報之休假與出勤意願。送出後將交由護理長簽收，在簽收前您將無法再次編輯。
+        請再次核對您在 <strong class="text-slate-700">2026年12月</strong> 提報之休假與出勤意願。送出後將交由護理長簽收，在簽收前您將無法再次編輯。
       </p>
 
       <!-- 明細摘要清單 -->
@@ -1252,8 +1249,6 @@
   <footer class="bg-white border-t border-slate-200 py-3 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
       <div class="flex items-center space-x-2">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>原型運行中 · 前端暫存模式 (In-Memory Mock State)</span>
       </div>
       <div class="flex items-center space-x-4">
         <span>智慧護理雲端排班專題小組</span>
@@ -1267,18 +1262,18 @@
        ========================================================================= */
 
     // 模擬目前系統日期 (可藉由頂部選單切換)
-    let currentMockDate = "2026-10-18";
-    let currentMockTime = "2026-10-18T09:00:00";
+    let currentMockDate = "2026-11-18";
+    let currentMockTime = "2026-11-18T09:00:00";
     let useRealSystemTime = false;
 
     // 當前登入的使用者資訊
     let currentUser = null;
 
     // 當前護理人員正在編輯的月份
-    let activeMonth = "2026-11";
+    let activeMonth = "2026-12";
 
     // 護理長目前檢視的月份
-    let supervisorActiveMonth = "2026-11";
+    let supervisorActiveMonth = "2026-12";
 
     let selectedSupervisorCalendarItem = null;
     // 記錄目前正在拖曳的排班資料
@@ -1342,7 +1337,7 @@
 
     initializeSupervisorStaffingRequirements();
 
-    // 當前選取的月曆日期 (如 "2026-11-05")
+    // 當前選取的月曆日期 (如 "2026-12-05")
     let selectedDate = null;
 
     // 點選方塊後可逐日套用；也支援直接拖曳方塊至日期
@@ -1366,168 +1361,168 @@
     // 預設給予不同同仁之狀態供展示
     let submissionsStore = {
       // 護理人員 (林小美)
-      "N10023_2026-11": {
+      "N10023_2026-12": {
         submissionId: "SUB-001",
         nurseId: "N10023",
         nurseName: "林小美",
         nurseLevel: "N1",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "DRAFT", // DRAFT, PENDING, APPROVED, REJECTED
         rejectReason: "",
         submittedAt: null,
-        lastModifiedAt: "2026-10-17T10:30:00",
+        lastModifiedAt: "2026-11-17T10:30:00",
         // 每日明細 (key 為日期字串 YYYY-MM-DD)
         items: {
-          "2026-11-03": { type: "LEAVE", detail: "特休" },
-          "2026-11-04": { type: "LEAVE", detail: "特休" },
-          "2026-11-08": { type: "SHIFT", detail: "D" },
-          "2026-11-12": { type: "SHIFT", detail: "F" } // 機動班
+          "2026-12-03": { type: "LEAVE", detail: "特休" },
+          "2026-12-04": { type: "LEAVE", detail: "特休" },
+          "2026-12-08": { type: "SHIFT", detail: "D" },
+          "2026-12-12": { type: "SHIFT", detail: "F" } // 機動班
         }
       },
       // 同事 1 (陳雅婷)
-      "N10024_2026-11": {
+      "N10024_2026-12": {
         submissionId: "SUB-002",
         nurseId: "N10024",
         nurseName: "陳雅婷",
         nurseLevel: "N1",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-15 14:20",
+        submittedAt: "2026-11-15 14:20",
         items: {
-          "2026-11-07": { type: "LEAVE", detail: "例休" },
-          "2026-11-08": { type: "LEAVE", detail: "例休" },
-          "2026-11-15": { type: "SHIFT", detail: "E" }
+          "2026-12-07": { type: "LEAVE", detail: "例休" },
+          "2026-12-08": { type: "LEAVE", detail: "例休" },
+          "2026-12-15": { type: "SHIFT", detail: "E" }
         }
       },
       // 同事 2 (張志偉)
-      "N10025_2026-11": {
+      "N10025_2026-12": {
         submissionId: "SUB-003",
         nurseId: "N10025",
         nurseName: "張志偉",
         nurseLevel: "N1",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-16 09:10",
+        submittedAt: "2026-11-16 09:10",
         items: {
-          "2026-11-07": { type: "LEAVE", detail: "特休" },
-          "2026-11-14": { type: "LEAVE", detail: "特休" }
+          "2026-12-07": { type: "LEAVE", detail: "特休" },
+          "2026-12-14": { type: "LEAVE", detail: "特休" }
         }
       },
       // 同事 3 (黃馨儀)
-      "N10026_2026-11": {
+      "N10026_2026-12": {
         submissionId: "SUB-004",
         nurseId: "N10026",
         nurseName: "黃馨儀",
         nurseLevel: "N1",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-16 11:30",
+        submittedAt: "2026-11-16 11:30",
         items: {
-          "2026-11-07": { type: "LEAVE", detail: "例休" },
-          "2026-11-20": { type: "SHIFT", detail: "F" }
+          "2026-12-07": { type: "LEAVE", detail: "例休" },
+          "2026-12-20": { type: "SHIFT", detail: "F" }
         }
       },
-      "N10027_2026-11": {
+      "N10027_2026-12": {
         submissionId: "SUB-005",
         nurseId: "N10027",
         nurseName: "林子晴",
         nurseLevel: "N1",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "PENDING",
         rejectReason: "",
-        submittedAt: "2026-10-17 09:00",
+        submittedAt: "2026-11-17 09:00",
         items: {}
       },
-      "N10028_2026-11": {
+      "N10028_2026-12": {
         submissionId: "SUB-006",
         nurseId: "N10028",
         nurseName: "王怡婷",
         nurseLevel: "N2",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "PENDING",
         rejectReason: "",
-        submittedAt: "2026-10-17 09:15",
+        submittedAt: "2026-11-17 09:15",
         items: {}
       },
-      "N10029_2026-11": {
+      "N10029_2026-12": {
         submissionId: "SUB-007",
         nurseId: "N10029",
         nurseName: "李承恩",
         nurseLevel: "N2",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-17 09:30",
+        submittedAt: "2026-11-17 09:30",
         items: {}
       },
-      "N10030_2026-11": {
+      "N10030_2026-12": {
         submissionId: "SUB-008",
         nurseId: "N10030",
         nurseName: "吳佩珊",
         nurseLevel: "N2",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-17 09:45",
+        submittedAt: "2026-11-17 09:45",
         items: {}
       },
-      "N10031_2026-11": {
+      "N10031_2026-12": {
         submissionId: "SUB-009",
         nurseId: "N10031",
         nurseName: "周家豪",
         nurseLevel: "N3",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "PENDING",
         rejectReason: "",
-        submittedAt: "2026-10-17 10:00",
+        submittedAt: "2026-11-17 10:00",
         items: {}
       },
-      "N10032_2026-11": {
+      "N10032_2026-12": {
         submissionId: "SUB-010",
         nurseId: "N10032",
         nurseName: "蔡佳蓉",
         nurseLevel: "N3",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-17 10:15",
+        submittedAt: "2026-11-17 10:15",
         items: {}
       },
-      "N10033_2026-11": {
+      "N10033_2026-12": {
         submissionId: "SUB-011",
         nurseId: "N10033",
         nurseName: "陳美玲",
         nurseLevel: "N4",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "APPROVED",
         rejectReason: "",
-        submittedAt: "2026-10-17 10:30",
+        submittedAt: "2026-11-17 10:30",
         items: {}
       },
-      "N10034_2026-11": {
+      "N10034_2026-12": {
         submissionId: "SUB-012",
         nurseId: "N10034",
         nurseName: "許志豪",
         nurseLevel: "N4",
         department: "5F 內科病房",
-        cycleMonth: "2026-11",
+        cycleMonth: "2026-12",
         status: "PENDING",
         rejectReason: "",
-        submittedAt: "2026-10-17 10:45",
+        submittedAt: "2026-11-17 10:45",
         items: {}
       }
     };
@@ -1546,7 +1541,7 @@
 
       // 將新增人員加入模擬預排假資料
       additionalNurses.forEach((nurse, index) => {
-        const month = '2026-11';
+        const month = '2026-12';
         const key = `${nurse.id}_${month}`;
 
         submissionsStore[key] = {
@@ -1558,12 +1553,12 @@
           cycleMonth: month,
           status: 'PENDING',
           rejectReason: '',
-          submittedAt: '2026-10-17 11:00',
+          submittedAt: '2026-11-17 11:00',
           items: {}
         };
       });
     function initializeSupervisorTestSchedules(
-        month = '2026-11',
+        month = '2026-12',
         excludedNurseIds = []
       ) {
         const staff = Object.values(submissionsStore).filter(sub =>
@@ -1693,10 +1688,10 @@
       }
 
     initializeSupervisorTestSchedules();
-    // 建立 12 月模擬護理人員預排假資料
-      function initializeDecemberTestSubmissions() {
-        const sourceMonth = '2026-11';
-        const targetMonth = '2026-12';
+    // 建立 1 月模擬護理人員預排假資料
+      function initializeJanuaryTestSubmissions() {
+        const sourceMonth = '2026-12';
+        const targetMonth = '2027-01';
 
         const sourceStaff = Object.values(submissionsStore)
           .filter(sub => sub.cycleMonth === sourceMonth);
@@ -1710,7 +1705,7 @@
           const isDemoNurse = nurse.nurseId === 'N10023';
 
           submissionsStore[key] = {
-            submissionId: `SUB-DEC-${String(index + 1).padStart(3, '0')}`,
+            submissionId: `SUB-JAN-${String(index + 1).padStart(3, '0')}`,
             nurseId: nurse.nurseId,
             nurseName: nurse.nurseName,
             nurseLevel: nurse.nurseLevel,
@@ -1728,18 +1723,18 @@
 
             submittedAt: isDemoNurse
               ? null
-              : '2026-10-17 11:00',
+              : '2026-11-17 11:00',
 
             items: {}
           };
         });
       }
 
-      // 初始化 12 月護理人員資料
-      initializeDecemberTestSubmissions();
+      // 初始化 1 月護理人員資料
+      initializeJanuaryTestSubmissions();
 
-      // 產生 12 月模擬班別，排除林小美
-      initializeSupervisorTestSchedules('2026-12', ['N10023']);
+      // 產生 1 月模擬班別，排除林小美
+      initializeSupervisorTestSchedules('2027-01', ['N10023']);
 
     // ==============================
       // 正式班表公布公告功能
@@ -2000,8 +1995,8 @@
       const today = new Date(currentMockDate);
       const dayOfMonth = today.getDate();
 
-      // 如果排的是下個月 (例如目前 10 月，排 11 月)
-      // 若當前已達 10/25 ~ 11/01，則 11 月表單進入凍結
+      // 如果排的是下個月 (例如目前 11 月，排 12 月)
+      // 若當前已達 11/25 ~ 12/01，則 12 月表單進入凍結
       if (dayOfMonth >= 25 || dayOfMonth === 1) {
         return true;
       }
@@ -3326,6 +3321,9 @@
       const [year, month] = supervisorActiveMonth.split('-').map(Number);
       const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
       const daysInMonth = new Date(year, month, 0).getDate();
+      const previousMonthDays = new Date(year, month - 1, 0).getDate();
+      const previousMonth = month === 1 ? 12 : month - 1;
+      const previousMonthYear = month === 1 ? year - 1 : year;
       const entriesByDate = {};
       let entryCount = 0;
 
@@ -3343,9 +3341,30 @@
       }
 
       for (let i = 0; i < firstDayOfWeek; i++) {
-        const blank = document.createElement('div');
-        blank.className = 'supervisor-calendar-empty-cell min-h-[5.5rem] sm:min-h-[7.5rem] rounded-lg bg-slate-50/50 border border-dashed border-slate-100';
-        grid.appendChild(blank);
+        const previousDay = previousMonthDays - firstDayOfWeek + i + 1;
+        const previousMonthCell = document.createElement('div');
+        previousMonthCell.className = 'supervisor-calendar-previous-month-cell min-h-[5.5rem] sm:min-h-[7.5rem] rounded-lg border border-slate-100 bg-slate-50/50 p-1.5 text-slate-300';
+        previousMonthCell.setAttribute(
+          'aria-label',
+          `${previousMonthYear}年${previousMonth}月${previousDay}日，上個月日期，僅供月曆對齊，無法編輯`
+        );
+
+        const dateLabel = document.createElement('div');
+        dateLabel.className = 'flex items-baseline justify-between text-xs font-medium';
+
+        const dateNumber = document.createElement('span');
+        dateNumber.textContent = String(previousDay);
+        dateLabel.appendChild(dateNumber);
+
+        if (i === 0) {
+          const monthLabel = document.createElement('span');
+          monthLabel.className = 'text-[9px]';
+          monthLabel.textContent = '上月';
+          dateLabel.appendChild(monthLabel);
+        }
+
+        previousMonthCell.appendChild(dateLabel);
+        grid.appendChild(previousMonthCell);
       }
 
       const statusStyles = {
@@ -3368,7 +3387,7 @@
         const staffingShortages = getStaffingShortages(date, dayEntries);
         const seniorStaffShortages = getSeniorStaffShortages(date, dayEntries);
         const cell = document.createElement('div');
-        cell.className = `supervisor-calendar-day rounded-lg border p-1.5 flex flex-col gap-1 overflow-y-auto ${staffingShortages.length > 0 ? 'bg-rose-100 border-rose-400' : weekday === 0 || weekday === 6 ? 'bg-rose-50/30 border-rose-100' : 'bg-white border-slate-200'}`;
+        cell.className = `supervisor-calendar-day rounded-lg border p-1.5 flex flex-col gap-1 overflow-y-auto ${staffingShortages.length > 0 || seniorStaffShortages.length > 0 ? 'bg-rose-100 border-rose-400' : weekday === 0 || weekday === 6 ? 'bg-rose-50/30 border-rose-100' : 'bg-white border-slate-200'}`;
         cell.setAttribute('aria-label', `${month}月${day}日週${['日', '一', '二', '三', '四', '五', '六'][weekday]}`);
 
         const dayNumber = document.createElement('div');
@@ -3412,7 +3431,7 @@
           const seniorShortageBadge = document.createElement('div');
 
           seniorShortageBadge.className =
-            'rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold leading-tight text-amber-800';
+            'supervisor-calendar-senior-shortage rounded bg-rose-200 px-1 py-0.5 text-[8px] font-bold leading-tight text-rose-900';
 
           seniorShortageBadge.textContent =
             `職級不足：${seniorStaffShortages.map(
@@ -4753,8 +4772,8 @@
               {
                 title: '職級不足',
                 errors: seniorErrors,
-                style: 'bg-amber-50 border-amber-200',
-                titleStyle: 'text-amber-800'
+                style: 'bg-rose-50 border-rose-200',
+                titleStyle: 'text-rose-800'
               }
             ];
 
