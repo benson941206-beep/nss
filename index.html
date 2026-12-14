@@ -499,6 +499,7 @@
                     <option value="例休">例休</option>
                     <option value="事假">事假</option>
                     <option value="病假">病假（普通傷病假）</option>
+                    <option value="補休">補休</option>
                   </optgroup>
                   <optgroup label="身心與家庭照顧">
                     <option value="生理假">生理假</option>
@@ -516,8 +517,7 @@
                   <optgroup label="其他假別">
                     <option value="公假">公假</option>
                     <option value="公傷病假">公傷病假</option>
-                    <option value="補休">補休</option>
-                    <option value="其他院內假別">其他院內假別</option>
+                    <option value="其他">其他</option>
                   </optgroup>
                   <option value="公假/研習" hidden>公假/研習（舊資料）</option>
                 </select>
@@ -801,10 +801,163 @@
     <i id="supervisor-trash-icon" class="fa-solid fa-trash-can text-2xl mb-2">
     </i>
 
-    <span id="supervisor-trash-text" class="text-xs font-semibold">
-      拖曳至此取消排班
-    </span>
+        <span id="supervisor-trash-text" class="text-xs font-semibold">
+          拖曳至此取消排班
+        </span>
+        </div>
 
+        <!-- 沿用前月班別偏好 Modal -->
+    <div id="reuse-schedule-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5" role="dialog"
+        aria-modal="true" aria-labelledby="reuse-schedule-title">
+
+        <!-- 圖示與標題 -->
+        <div class="text-center">
+
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center">
+            <i class="fa-solid fa-calendar-days text-2xl"></i>
+          </div>
+
+          <h3 id="reuse-schedule-title" class="text-lg font-bold text-slate-800">
+            是否沿用上個月的班別偏好？
+          </h3>
+
+          <p class="text-sm text-slate-500 mt-2">
+            系統偵測到您已有上個月的預排班資料。
+          </p>
+
+        </div>
+
+        <!-- 來源月份與目標月份 -->
+        <div class="bg-teal-50 border border-teal-100 rounded-xl p-4">
+
+          <div class="flex items-center justify-between gap-3 text-center">
+
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">
+                來源月份
+              </p>
+
+              <p id="reuse-source-month" class="text-sm font-bold text-teal-800">
+              </p>
+            </div>
+
+            <i class="fa-solid fa-arrow-right text-teal-600"></i>
+
+            <div class="flex-1">
+              <p class="text-xs text-slate-500 mb-1">
+                目標月份
+              </p>
+
+              <p id="reuse-target-month" class="text-sm font-bold text-teal-800">
+              </p>
+            </div>
+
+          </div>
+
+          <div class="border-t border-teal-200 mt-3 pt-3">
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+              系統將依照星期對應帶入上個月的出勤班別，
+              帶入後仍可自行調整。
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 帶入規則說明 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs text-slate-600">
+
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-check text-teal-600 mt-0.5"></i>
+            <span>帶入白班、小夜班、大夜班及機動班。</span>
+          </div>
+
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+            <span>所有休假假別皆須重新填寫。</span>
+          </div>
+
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-circle-check text-teal-600 mt-0.5"></i>
+            <span>帶入後維持草稿狀態，不會自動送出。</span>
+          </div>
+
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="flex gap-3">
+
+          <button type="button" onclick="dismissReuseSchedule()"
+            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition">
+            自行填寫
+          </button>
+
+          <button type="button" onclick="executeReuseSchedule()"
+            class="flex-1 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-copy mr-1"></i>
+            沿用上個月
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  <!-- 護理人員正式班表公布公告 Modal -->
+  <div id="schedule-announcement-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5" role="dialog"
+      aria-modal="true" aria-labelledby="schedule-announcement-title">
+
+      <!-- 公告圖示與標題 -->
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center">
+          <i class="fa-solid fa-bell text-2xl"></i>
+        </div>
+
+        <h3 id="schedule-announcement-title" class="text-xl font-bold text-slate-800">
+          正式班表公布通知
+        </h3>
+
+        <p class="text-xs text-slate-400 mt-1">
+          系統公告
+        </p>
+      </div>
+
+      <!-- 公告內容 -->
+      <div class="bg-teal-50 border border-teal-100 rounded-xl p-4 text-center">
+
+        <p id="schedule-announcement-month" class="text-base font-bold text-teal-800">
+        </p>
+
+        <p class="text-sm text-slate-600 leading-relaxed mt-2">
+          您所屬護理站的正式班表已公布，
+          請查看您的個人班表，以確認出勤及休假安排。
+        </p>
+
+      </div>
+
+      <!-- 操作按鈕 -->
+      <div class="flex gap-3">
+
+        <button type="button" onclick="dismissScheduleAnnouncement()"
+          class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition">
+          確認
+        </button>
+
+        <button type="button" onclick="viewAnnouncedSchedule()"
+          class="flex-1 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-calendar-days mr-1"></i>
+          查看正式班表
+        </button>
+
+      </div>
+
+    </div>
   </div>
   <!-- 正式班表公布違規結果 Modal -->
   <div id="publish-validation-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -1203,9 +1356,9 @@
         'F': { name: '機動班 (F)', code: 'F', time: '彈性待命出勤', color: 'emerald', isFlexible: true, hours: null }
       };
     const LEAVE_TYPES = [
-      '特休', '例休', '事假', '病假', '生理假', '身心調適假', '家庭照顧假',
+      '特休', '例休', '事假', '病假', '補休', '生理假', '身心調適假', '家庭照顧假',
       '婚假', '喪假', '產假', '產檢假', '陪產檢及陪產假', '安胎休養假',
-      '公假', '公傷病假', '補休', '其他院內假別'
+      '公假', '公傷病假', '其他'
     ];
     const LEGACY_LEAVE_TYPES = ['公假/研習'];
 
@@ -1409,74 +1562,299 @@
           items: {}
         };
       });
-    function initializeSupervisorTestSchedules() {
-      const staff = Object.values(submissionsStore).filter(sub => sub.cycleMonth === '2026-11');
-      const shiftTargets = { D: 6, E: 4, N: 3, F: 2 };
-      const shiftPriority = { D: 0, E: 0, N: -1, F: 0 };
+    function initializeSupervisorTestSchedules(
+        month = '2026-11',
+        excludedNurseIds = []
+      ) {
+        const staff = Object.values(submissionsStore).filter(sub =>
+          sub.cycleMonth === month &&
+          !excludedNurseIds.includes(sub.nurseId)
+        );
 
-      for (let day = 1; day <= 30; day++) {
-        const date = `2026-11-${String(day).padStart(2, '0')}`;
-        const assignedToday = new Set(staff.filter(sub => sub.items[date]).map(sub => sub.nurseId));
-        const yesterday = `2026-11-${String(day - 1).padStart(2, '0')}`;
+        const [year, monthNumber] = month.split('-').map(Number);
+        const totalDays = new Date(year, monthNumber, 0).getDate();
 
-        for (const [shift, targetCount] of Object.entries(shiftTargets)) {
-          const existingCount = staff.filter(sub =>
-            sub.items[date]?.type === 'SHIFT' && sub.items[date].detail === shift
-          ).length;
-          for (let slot = 0; slot < Math.max(0, targetCount - existingCount); slot++) {
-            const candidates = staff.filter(sub => {
-              if (assignedToday.has(sub.nurseId) || sub.items[date]) return false;
-              if (
-                day > 1 &&
-                sub.items[yesterday]?.type === 'SHIFT' &&
-                sub.items[yesterday].detail === 'N' &&
-                shift === 'D'
-              ) return false;
+        const shiftTargets = { D: 6, E: 4, N: 3, F: 2 };
+        const shiftPriority = { D: 0, E: 0, N: -1, F: 0 };
 
-              let consecutiveDays = 0;
-              for (let previousDay = day - 1; previousDay >= 1; previousDay--) {
-                const previousDate = `2026-11-${String(previousDay).padStart(2, '0')}`;
-                if (sub.items[previousDate]?.type !== 'SHIFT') break;
-                consecutiveDays++;
-              }
-              return consecutiveDays < 5;
-            });
+        for (let day = 1; day <= totalDays; day++) {
+          const date = `${month}-${String(day).padStart(2, '0')}`;
 
-            candidates.sort((a, b) => {
-              const aShiftCount = Object.values(a.items).filter(item => item.type === 'SHIFT').length;
-              const bShiftCount = Object.values(b.items).filter(item => item.type === 'SHIFT').length;
-              const aLevel = Number(a.nurseLevel.slice(1));
-              const bLevel = Number(b.nurseLevel.slice(1));
-              const aTieBreak = ((day * 17 + Number(a.nurseId.slice(-2)) * 13 + slot * 7) % 11) / 100;
-              const bTieBreak = ((day * 17 + Number(b.nurseId.slice(-2)) * 13 + slot * 7) % 11) / 100;
-              return aShiftCount * 3 + aLevel * shiftPriority[shift] + aTieBreak -
-                (bShiftCount * 3 + bLevel * shiftPriority[shift] + bTieBreak);
-            });
+          const assignedToday = new Set(
+            staff.filter(sub => sub.items[date])
+              .map(sub => sub.nurseId)
+          );
 
-            // 檢查該班別目前是否已有足夠的資深護理人員
-            const seniorRequired = SENIOR_STAFF_REQUIREMENTS[shift] || 0;
+          const yesterday =
+            `${month}-${String(day - 1).padStart(2, '0')}`;
 
-            const seniorAssigned = staff.filter(sub =>
+          for (const [shift, targetCount] of Object.entries(shiftTargets)) {
+            const existingCount = staff.filter(sub =>
               sub.items[date]?.type === 'SHIFT' &&
-              sub.items[date].detail === shift &&
-              ['N3', 'N4'].includes(sub.nurseLevel)
+              sub.items[date].detail === shift
             ).length;
 
-            // 優先補足職級需求，再依原本的排序分配人力
-            const selected = seniorAssigned < seniorRequired
-              ? candidates.find(sub =>
+            for (
+              let slot = 0;
+              slot < Math.max(0, targetCount - existingCount);
+              slot++
+            ) {
+              const candidates = staff.filter(sub => {
+                if (assignedToday.has(sub.nurseId) || sub.items[date]) {
+                  return false;
+                }
+
+                // 避免大夜班隔日接白班
+                if (
+                  day > 1 &&
+                  sub.items[yesterday]?.type === 'SHIFT' &&
+                  sub.items[yesterday].detail === 'N' &&
+                  shift === 'D'
+                ) {
+                  return false;
+                }
+
+                // 避免連續出勤超過五天
+                let consecutiveDays = 0;
+
+                for (
+                  let previousDay = day - 1;
+                  previousDay >= 1;
+                  previousDay--
+                ) {
+                  const previousDate =
+                    `${month}-${String(previousDay).padStart(2, '0')}`;
+
+                  if (sub.items[previousDate]?.type !== 'SHIFT') {
+                    break;
+                  }
+
+                  consecutiveDays++;
+                }
+
+                return consecutiveDays < 5;
+              });
+
+              candidates.sort((a, b) => {
+                const aShiftCount = Object.values(a.items)
+                  .filter(item => item.type === 'SHIFT').length;
+
+                const bShiftCount = Object.values(b.items)
+                  .filter(item => item.type === 'SHIFT').length;
+
+                const aLevel = Number(a.nurseLevel.slice(1));
+                const bLevel = Number(b.nurseLevel.slice(1));
+
+                const aTieBreak =
+                  ((day * 17 + Number(a.nurseId.slice(-2)) * 13 + slot * 7) % 11) / 100;
+
+                const bTieBreak =
+                  ((day * 17 + Number(b.nurseId.slice(-2)) * 13 + slot * 7) % 11) / 100;
+
+                return (
+                  aShiftCount * 3 +
+                  aLevel * shiftPriority[shift] +
+                  aTieBreak
+                ) - (
+                    bShiftCount * 3 +
+                    bLevel * shiftPriority[shift] +
+                    bTieBreak
+                  );
+              });
+
+              // 檢查資深護理人員需求
+              const seniorRequired =
+                SENIOR_STAFF_REQUIREMENTS[shift] || 0;
+
+              const seniorAssigned = staff.filter(sub =>
+                sub.items[date]?.type === 'SHIFT' &&
+                sub.items[date].detail === shift &&
                 ['N3', 'N4'].includes(sub.nurseLevel)
-              ) || candidates[0]
-              : candidates[0];
-            if (!selected) continue;
-            selected.items[date] = { type: 'SHIFT', detail: shift };
-            assignedToday.add(selected.nurseId);
+              ).length;
+
+              // 優先補足職級需求
+              const selected = seniorAssigned < seniorRequired
+                ? candidates.find(sub =>
+                  ['N3', 'N4'].includes(sub.nurseLevel)
+                ) || candidates[0]
+                : candidates[0];
+
+              if (!selected) continue;
+
+              selected.items[date] = {
+                type: 'SHIFT',
+                detail: shift
+              };
+
+              assignedToday.add(selected.nurseId);
+            }
           }
         }
       }
-    }
 
     initializeSupervisorTestSchedules();
+    // 建立 12 月模擬護理人員預排假資料
+      function initializeDecemberTestSubmissions() {
+        const sourceMonth = '2026-11';
+        const targetMonth = '2026-12';
+
+        const sourceStaff = Object.values(submissionsStore)
+          .filter(sub => sub.cycleMonth === sourceMonth);
+
+        sourceStaff.forEach((nurse, index) => {
+          const key = `${nurse.nurseId}_${targetMonth}`;
+
+          // 避免覆蓋已存在的預排資料
+          if (submissionsStore[key]) return;
+
+          const isDemoNurse = nurse.nurseId === 'N10023';
+
+          submissionsStore[key] = {
+            submissionId: `SUB-DEC-${String(index + 1).padStart(3, '0')}`,
+            nurseId: nurse.nurseId,
+            nurseName: nurse.nurseName,
+            nurseLevel: nurse.nurseLevel,
+            department: nurse.department,
+            cycleMonth: targetMonth,
+
+            // 林小美保留空白草稿，其餘人員提供模擬簽收狀態
+            status: isDemoNurse
+              ? 'DRAFT'
+              : index % 3 === 0
+                ? 'APPROVED'
+                : 'PENDING',
+
+            rejectReason: '',
+
+            submittedAt: isDemoNurse
+              ? null
+              : '2026-10-17 11:00',
+
+            items: {}
+          };
+        });
+      }
+
+      // 初始化 12 月護理人員資料
+      initializeDecemberTestSubmissions();
+
+      // 產生 12 月模擬班別，排除林小美
+      initializeSupervisorTestSchedules('2026-12', ['N10023']);
+
+    // ==============================
+      // 正式班表公布公告功能
+      // ==============================
+
+      // 目前顯示的公告
+      let activeScheduleAnnouncement = null;
+
+      // 本次頁面執行期間已顯示的公告
+      const displayedScheduleAnnouncements = new Set();
+
+      // 產生個別護理人員的公告識別碼
+      function getScheduleAnnouncementKey(published) {
+        return [
+          'schedule-announcement',
+          currentUser.id,
+          published.stationId,
+          published.month,
+          published.publishedAt
+        ].join(':');
+      }
+
+      // 判斷公告是否已顯示過
+      function hasDisplayedScheduleAnnouncement(key) {
+        if (displayedScheduleAnnouncements.has(key)) {
+          return true;
+        }
+
+        try {
+          return localStorage.getItem(key) === '1';
+        } catch {
+          return false;
+        }
+      }
+
+      // 檢查是否有新的正式班表公告
+      function checkScheduleAnnouncement() {
+        if (currentUser?.role !== 'nurse') return;
+
+        const stationId = currentUser.stationId || '5E';
+
+        // 尋找所屬護理站尚未顯示過的正式班表公告
+        const announcements = Object.values(publishedSchedules)
+          .filter(published =>
+            published.stationId === stationId &&
+            published.schedules.some(
+              sub => sub.nurseId === currentUser.id
+            ) &&
+            !hasDisplayedScheduleAnnouncement(
+              getScheduleAnnouncementKey(published)
+            )
+          )
+          .sort((a, b) => b.month.localeCompare(a.month));
+
+        if (announcements.length === 0) return;
+
+        activeScheduleAnnouncement = announcements[0];
+
+        const [year, month] =
+          activeScheduleAnnouncement.month.split('-');
+
+        document.getElementById(
+          'schedule-announcement-month'
+        ).textContent =
+          `${year} 年 ${Number(month)} 月正式班表已公布`;
+
+        openModal('schedule-announcement-modal');
+
+        // 僅記錄公告已顯示，不記錄閱讀時間
+        const key = getScheduleAnnouncementKey(
+          activeScheduleAnnouncement
+        );
+
+        displayedScheduleAnnouncements.add(key);
+
+        try {
+          localStorage.setItem(key, '1');
+        } catch {
+          // 瀏覽器無法使用 LocalStorage 時，
+          // 仍可於本次頁面執行期間避免重複顯示
+        }
+      }
+
+      // 點擊「確認」
+      function dismissScheduleAnnouncement() {
+        closeModal('schedule-announcement-modal');
+        activeScheduleAnnouncement = null;
+
+        // 若有其他尚未顯示的月份公告，繼續顯示
+        checkScheduleAnnouncement();
+      }
+
+      // 點擊「查看正式班表」
+      function viewAnnouncedSchedule() {
+        if (
+          currentUser?.role !== 'nurse' ||
+          !activeScheduleAnnouncement
+        ) return;
+
+        const month = activeScheduleAnnouncement.month;
+
+        closeModal('schedule-announcement-modal');
+        activeScheduleAnnouncement = null;
+
+        // 切換至公告所對應的月份
+        const monthSelect = document.getElementById(
+          'target-month-select'
+        );
+
+        monthSelect.value = month;
+        handleMonthChange(month, false);
+
+        // 切換至正式班表檢視模式
+        switchNurseScheduleView('final');
+      }
 
     function handleLogin(e) {
       e.preventDefault();
@@ -1519,6 +1897,11 @@
       document.getElementById('login-password').value = '';
       updateUserNav();
       switchView(currentUser.role);
+
+      // 護理人員登入後檢查正式班表公布公告
+      if (currentUser.role === 'nurse') {
+        checkScheduleAnnouncement();
+      }
     }
 
     function handleLogout() {
@@ -1816,14 +2199,295 @@
       }
     }
 
-    function handleMonthChange(val) {
-      activeMonth = val;
-      selectedDate = null;
-      resetDateEditor();
-      renderNurseCalendar();
-      evaluateFreezeCondition();
-      runValidation(false);
-    }
+        // ==============================
+          // 跨月份班別偏好沿用功能
+          // ==============================
+
+          // 取得指定月份的上個月
+          function getPreviousScheduleMonth(month) {
+            const [year, monthNumber] = month.split('-').map(Number);
+
+            const date = new Date(year, monthNumber - 2, 1);
+
+            return `${date.getFullYear()}-${String(
+              date.getMonth() + 1
+            ).padStart(2, '0')}`;
+          }
+
+          // 取得指定月份的總天數
+          function getReuseMonthDays(month) {
+            const [year, monthNumber] = month.split('-').map(Number);
+
+            return new Date(year, monthNumber, 0).getDate();
+          }
+
+          // 建立月份內的星期順序對照表
+          function buildWeekdayOccurrenceMap(month) {
+            const [year, monthNumber] = month.split('-').map(Number);
+
+            const totalDays = getReuseMonthDays(month);
+
+            const weekdayCounts = Array(7).fill(0);
+
+            const occurrenceMap = {};
+
+            for (let day = 1; day <= totalDays; day++) {
+              const date = new Date(year, monthNumber - 1, day);
+
+              const weekday = date.getDay();
+
+              weekdayCounts[weekday]++;
+
+              const occurrenceKey =
+                `${weekday}-${weekdayCounts[weekday]}`;
+
+              const dateString =
+                `${month}-${String(day).padStart(2, '0')}`;
+
+              occurrenceMap[occurrenceKey] = dateString;
+            }
+
+            return occurrenceMap;
+          }
+
+          // 依星期順序帶入上個月的出勤班別
+          function buildReusedShiftItems(
+            sourceMonth,
+            targetMonth,
+            sourceItems
+          ) {
+            const sourceMap =
+              buildWeekdayOccurrenceMap(sourceMonth);
+
+            const targetMap =
+              buildWeekdayOccurrenceMap(targetMonth);
+
+            const reusedItems = {};
+
+            const allowedShifts = ['D', 'E', 'N', 'F'];
+
+            for (const occurrenceKey of Object.keys(sourceMap)) {
+              const sourceDate = sourceMap[occurrenceKey];
+
+              const targetDate = targetMap[occurrenceKey];
+
+              // 目標月份沒有對應日期時，直接跳過
+              if (!targetDate) continue;
+
+              const sourceItem = sourceItems?.[sourceDate];
+
+              // 沒有預排資料時，保留空白
+              if (!sourceItem) continue;
+
+              // 只帶入出勤班別，不帶入休假假別
+              if (sourceItem.type !== 'SHIFT') continue;
+
+              if (!allowedShifts.includes(sourceItem.detail)) {
+                continue;
+              }
+
+              reusedItems[targetDate] = {
+                type: 'SHIFT',
+                detail: sourceItem.detail
+              };
+            }
+
+            return reusedItems;
+          }
+              // 暫存本次沿用前月班別的資訊
+                let activeReuseSchedule = null;
+
+                // 記錄本次網頁使用期間已詢問過的月份
+                const promptedReuseSchedules = new Set();
+
+                // 格式化月份顯示文字
+                function formatReuseScheduleMonth(month) {
+                  const [year, monthNumber] = month.split('-');
+
+                  return `${year} 年 ${Number(monthNumber)} 月`;
+                }
+
+                // 檢查是否符合沿用前月班別的條件
+                function checkReuseSchedule() {
+
+                  // 僅限護理人員的預排班模式
+                  if (currentUser?.role !== 'nurse') return;
+
+                  if (nurseScheduleView !== 'request') return;
+
+                  // 必須符合原有的排班編輯條件
+                  if (!canEditSchedule()) return;
+
+                  const targetMonth = activeMonth;
+
+                  const targetSubmission = getMyCurrentSubmission();
+
+                  // 僅限尚未填寫的草稿
+                  if (targetSubmission.status !== 'DRAFT') return;
+
+                  // 避免覆蓋本月已有的預排資料
+                  if (Object.keys(targetSubmission.items).length > 0) {
+                    return;
+                  }
+
+                  // 避免同一位護理人員重複收到相同月份的詢問
+                  const promptKey = `${currentUser.id}_${targetMonth}`;
+
+                  if (promptedReuseSchedules.has(promptKey)) return;
+
+                  // 取得上個月的預排班
+                  const sourceMonth = getPreviousScheduleMonth(targetMonth);
+
+                  const sourceKey = `${currentUser.id}_${sourceMonth}`;
+
+                  const sourceSubmission = submissionsStore[sourceKey];
+
+                  // 上個月沒有預排資料
+                  if (!sourceSubmission) return;
+
+                  // 計算可沿用的出勤班別
+                  const reusedItems = buildReusedShiftItems(
+                    sourceMonth,
+                    targetMonth,
+                    sourceSubmission.items
+                  );
+
+                  // 沒有任何可帶入的出勤班別
+                  if (Object.keys(reusedItems).length === 0) return;
+
+                  // 暫存本次沿用資訊
+                  activeReuseSchedule = {
+                    nurseId: currentUser.id,
+                    sourceMonth: sourceMonth,
+                    targetMonth: targetMonth,
+                    reusedItems: reusedItems
+                  };
+
+                  // 更新詢問視窗的月份文字
+                  document.getElementById('reuse-source-month').textContent =
+                    formatReuseScheduleMonth(sourceMonth);
+
+                  document.getElementById('reuse-target-month').textContent =
+                    formatReuseScheduleMonth(targetMonth);
+
+                  // 記錄已詢問過
+                  promptedReuseSchedules.add(promptKey);
+
+                  // 顯示詢問視窗
+                  openModal('reuse-schedule-modal');
+                }
+
+                // 選擇自行填寫
+                function dismissReuseSchedule() {
+                  closeModal('reuse-schedule-modal');
+
+                  activeReuseSchedule = null;
+                }
+                    // 執行沿用前月班別偏好
+                      function executeReuseSchedule() {
+
+                        const reuseData = activeReuseSchedule;
+
+                        // 確認沿用資料仍然有效
+                        if (
+                          !reuseData ||
+                          currentUser?.role !== 'nurse' ||
+                          currentUser.id !== reuseData.nurseId ||
+                          activeMonth !== reuseData.targetMonth ||
+                          !canEditSchedule()
+                        ) {
+                          dismissReuseSchedule();
+
+                          showToast('目前無法沿用前月班別，請重新確認。', 'error');
+
+                          return;
+                        }
+
+                        const submission = getMyCurrentSubmission();
+
+                        // 再次確認本月仍為空白草稿
+                        if (
+                          submission.status !== 'DRAFT' ||
+                          Object.keys(submission.items).length > 0
+                        ) {
+                          dismissReuseSchedule();
+
+                          showToast('本月已有預排資料或目前不可編輯，無法帶入。', 'error');
+
+                          return;
+                        }
+
+                        // 取得上個月最新的預排資料
+                        const sourceKey =
+                          `${currentUser.id}_${reuseData.sourceMonth}`;
+
+                        const sourceSubmission = submissionsStore[sourceKey];
+
+                        // 重新計算可帶入的班別
+                        const reusedItems = buildReusedShiftItems(
+                          reuseData.sourceMonth,
+                          reuseData.targetMonth,
+                          sourceSubmission?.items
+                        );
+
+                        const reusedCount = Object.keys(reusedItems).length;
+
+                        // 確認仍有可帶入的出勤班別
+                        if (reusedCount === 0) {
+                          dismissReuseSchedule();
+
+                          showToast('上個月沒有可沿用的出勤班別。', 'error');
+
+                          return;
+                        }
+
+                        // 將班別資料寫入本月草稿
+                        submission.items = reusedItems;
+
+                        // 維持草稿狀態，不沿用原本的簽收狀態
+                        submission.status = 'DRAFT';
+                        submission.submittedAt = null;
+                        submission.rejectReason = '';
+
+                        // 更新最後修改時間
+                        markSubmissionModified(submission);
+
+                        // 重置日期選取狀態
+                        selectedDate = null;
+
+                        resetDateEditor();
+
+                        // 關閉詢問視窗
+                        dismissReuseSchedule();
+
+                        // 重新繪製月曆及更新編輯狀態
+                        renderNurseCalendar();
+                        evaluateFreezeCondition();
+
+                        // 重新執行原有的排班規則檢核
+                        runValidation(false);
+
+                        // 顯示帶入成功訊息
+                        showToast(
+                          `已成功沿用 ${reusedCount} 天的班別偏好，請確認並調整本月預排班。`
+                        );
+                      }
+            function handleMonthChange(val, allowReusePrompt = true) {
+                const previousMonth = activeMonth;
+
+                activeMonth = val;
+                selectedDate = null;
+
+                resetDateEditor();
+                renderNurseCalendar();
+                evaluateFreezeCondition();
+                runValidation(false);
+
+                // 僅在允許詢問且切換至較後月份時執行
+                if (allowReusePrompt && val > previousMonth) {
+                  checkReuseSchedule();
+                }
+              }
 
     function isValidScheduleSelection(type, detail) {
       if (type === 'LEAVE') {
