@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>智慧護理雲端預排假整合系統 - 需求探索原型</title>
+  <title>智慧護理雲端預排假整合系統</title>
   <meta name="theme-color" content="#0d9488">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -564,7 +564,7 @@
               <!-- 取消該日所有設定 -->
               <div class="pt-2">
                 <button type="button" onclick="removeDaySelection()" class="w-full py-1.5 px-3 rounded-lg border border-dashed border-slate-300 hover:bg-slate-50 text-slate-500 text-xs font-medium transition">
-                  <i class="fa-solid fa-eraser mr-1"></i> 清除此日設定 (恢復由系統常態排班)
+                  <i class="fa-solid fa-eraser mr-1"></i> 清除此日設定
                 </button>
               </div>
             </div>
@@ -733,7 +733,7 @@
           <!-- 批次操作 -->
           <div class="flex items-center space-x-2">
             <button onclick="approveAllPending()" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-300 text-xs font-semibold rounded-lg transition">
-              <i class="fa-solid fa-check-double mr-1"></i> 一鍵簽收所有無衝突班表
+              <i class="fa-solid fa-check-double mr-1"></i> 一鍵簽收所有班表
             </button>
           </div>
         </div>
@@ -776,7 +776,6 @@
           <div>週五</div>
           <div class="text-rose-500">週六</div>
         </div>
-        <p class="hidden sm:block mb-2 text-xs text-slate-400">淡色日期為上個月，僅供月曆對齊，無法編輯。</p>
         <div id="supervisor-calendar-move-hint" class="hidden mb-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs text-teal-800" role="status" aria-live="polite">
           <span id="supervisor-calendar-move-message"></span>
           <button type="button" class="ml-2 font-semibold underline" onclick="clearSupervisorCalendarMoveSelection()">取消</button>
@@ -1251,7 +1250,7 @@
       <div class="flex items-center space-x-2">
       </div>
       <div class="flex items-center space-x-4">
-        <span>智慧護理雲端排班專題小組</span>
+        <span>© 2026 智慧護理雲端預排假整合系統專題小組</span>
       </div>
     </div>
   </footer>
@@ -1569,7 +1568,7 @@
         const [year, monthNumber] = month.split('-').map(Number);
         const totalDays = new Date(year, monthNumber, 0).getDate();
 
-        const shiftTargets = { D: 6, E: 4, N: 3, F: 2 };
+        const shiftTargets = { D: 4, E: 3, N: 3, F: 2 };
         const shiftPriority = { D: 0, E: 0, N: -1, F: 0 };
 
         for (let day = 1; day <= totalDays; day++) {
@@ -3093,7 +3092,7 @@
       submission.status = "DRAFT";
       markSubmissionModified(submission);
       updateStatusBadge("DRAFT");
-      showToast("預排假表單已暫存於瀏覽器中！");
+      showToast("預排假表單已暫存草稿！");
     }
 
     function triggerPreSubmitCheck() {
